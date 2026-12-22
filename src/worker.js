@@ -185,7 +185,7 @@ async function handleApi(request, env, route) {
       if (!auth || auth.role !== 'user') return err('Unauthorized', 401);
       const giftId = Number(body.id);
       await db.prepare(
-        'UPDATE user_gifts SET is_scratched = 1, status = "Scratched" WHERE id = ? AND user_phone = ?'
+        "UPDATE user_gifts SET is_scratched = 1, status = 'Scratched' WHERE id = ? AND user_phone = ?"
       ).bind(giftId, auth.phone).run();
       return json({ ok: true });
     }
@@ -219,11 +219,11 @@ async function handleApi(request, env, route) {
       const existingUser = await db.prepare('SELECT id FROM users WHERE phone = ?').bind(phone).first();
       if (existingUser) {
         await db.prepare(
-          'UPDATE users SET order_count = order_count + 1, address = COALESCE(NULLIF(address, ""), ?), city = COALESCE(NULLIF(city, ""), ?), pincode = COALESCE(NULLIF(pincode, ""), ?) WHERE phone = ?'
+          "UPDATE users SET order_count = order_count + 1, address = COALESCE(NULLIF(address, ''), ?), city = COALESCE(NULLIF(city, ''), ?), pincode = COALESCE(NULLIF(pincode, ''), ?) WHERE phone = ?"
         ).bind(body.customer.address, body.customer.city || 'Chennai', body.customer.pincode, phone).run();
       } else {
         await db.prepare(
-          'INSERT INTO users (phone, name, email, pin_hash, address, city, pincode, order_count) VALUES (?, ?, ?, "GUEST", ?, ?, ?, 1)'
+          "INSERT INTO users (phone, name, email, pin_hash, address, city, pincode, order_count) VALUES (?, ?, ?, 'GUEST', ?, ?, ?, 1)"
         ).bind(phone, body.customer.name, body.customer.email || '', body.customer.address, body.customer.city || 'Chennai', body.customer.pincode).run();
       }
       return json({ ok: true, id: body.id });
@@ -245,7 +245,7 @@ async function handleApi(request, env, route) {
         const [products, orders, users, giftCards, userGifts, resets] = await Promise.all([
           db.prepare('SELECT * FROM products ORDER BY sort_order ASC, id ASC').all(),
           db.prepare('SELECT * FROM orders ORDER BY created_at DESC LIMIT 200').all(),
-          db.prepare('SELECT id, phone, name, email, birthday, wedding_date, address, city, pincode, order_count, pin_hash != "GUEST" as registered, created_at FROM users ORDER BY order_count DESC, created_at DESC').all(),
+          db.prepare("SELECT id, phone, name, email, birthday, wedding_date, address, city, pincode, order_count, pin_hash != 'GUEST' as registered, created_at FROM users ORDER BY order_count DESC, created_at DESC").all(),
           db.prepare('SELECT * FROM gift_cards ORDER BY id DESC').all(),
           db.prepare('SELECT * FROM user_gifts ORDER BY created_at DESC').all(),
           db.prepare('SELECT * FROM reset_requests ORDER BY created_at DESC LIMIT 50').all()
@@ -327,7 +327,7 @@ async function handleApi(request, env, route) {
         if (!/^\d{4,6}$/.test(pin)) return err('New PIN must be 4 to 6 digits.');
         const pinHash = await sha256(`${phone}:${pin}`);
         await db.prepare('UPDATE users SET pin_hash = ? WHERE phone = ?').bind(pinHash, phone).run();
-        await db.prepare('UPDATE reset_requests SET status = "Resolved" WHERE user_phone = ?').bind(phone).run();
+        await db.prepare("UPDATE reset_requests SET status = 'Resolved' WHERE user_phone = ?").bind(phone).run();
         return json({ ok: true });
       }
 
@@ -364,7 +364,7 @@ async function handleApi(request, env, route) {
         if (!/^[6-9]\d{9}$/.test(phone)) return err('Valid customer phone required.');
         const code = String(body.voucher_code || `AARA-GIFT-${Math.floor(1000 + Math.random() * 9000)}`);
         await db.prepare(
-          'INSERT INTO user_gifts (user_phone, gift_card_id, gift_title, gift_note, voucher_code, is_scratched, milestone_order, status) VALUES (?, ?, ?, ?, ?, 0, ?, "Sent")'
+          "INSERT INTO user_gifts (user_phone, gift_card_id, gift_title, gift_note, voucher_code, is_scratched, milestone_order, status) VALUES (?, ?, ?, ?, ?, 0, ?, 'Sent')"
         ).bind(
           phone,
           body.gift_card_id || null,

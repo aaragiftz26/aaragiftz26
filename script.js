@@ -740,7 +740,9 @@
     const data = await res.json();
     if (!res.ok) {
       if (res.status === 503 || res.status === 404) throw new Error('LOCAL_MODE');
-      throw new Error(data.error || 'Request failed');
+      const e = new Error(data.error || 'Request failed');
+      e.status = res.status;
+      throw e;
     }
     return data;
   }
@@ -821,7 +823,14 @@
     let data = null;
     try {
       data = await api('/user/me', 'GET', null, userToken);
-    } catch {
+    } catch (ex) {
+      if (ex.status === 401) {
+        userToken = ''; currentUser = null;
+        save('aara_user_token', ''); save('aara_user_profile', null);
+        openUserDashboard();
+        return;
+      }
+      if (ex.message !== 'LOCAL_MODE') { toast(ex.message); return; }
       const db = getLocalDb();
       const u = db.users.find(x => x.phone === currentUser?.phone) || currentUser;
       const uOrders = db.orders.filter(o => (o.user_phone || o.customer?.phone) === u.phone);
@@ -1062,7 +1071,17 @@
   async function loadAdminDashboard() {
     try {
       adminData = await api('/admin/dashboard', 'GET', null, adminToken);
-    } catch {
+    } catch (ex) {
+      if (ex.status === 401) {
+        adminToken = ''; save('aara_admin_token', '');
+        openAdminDashboard();
+        toast('Session expired. Please login again.');
+        return;
+      }
+      if (ex.message !== 'LOCAL_MODE') {
+        toast('Admin error: ' + ex.message);
+        return;
+      }
       adminData = getLocalDb();
     }
     renderAdminStats();
