@@ -686,6 +686,26 @@
         <button type="button" class="btn btn-ghost sm" id="userLogoutBtn">Logout</button>
       </div>
 
+      <div class="set-pin-banner" id="lastOrderWaBar" hidden>
+        <div>
+          <b>🎉 Order Placed! (<span id="dashLastOrderId"></span>)</b>
+          <p class="small muted">If WhatsApp didn't open automatically, tap below to confirm your order.</p>
+        </div>
+        <a class="btn btn-whatsapp sm" id="dashLastOrderWa" target="_blank" rel="noopener"><svg class="i"><use href="#i-whatsapp" /></svg> Send Order on WhatsApp</a>
+      </div>
+
+      <form id="setPinForm" class="set-pin-banner" hidden>
+        <div>
+          <b>🔐 Set Your 4–6 Digit PIN for Future Orders</b>
+          <p class="small muted">Create a quick PIN to track orders, view invoices &amp; scratch 3-order gift vouchers anytime.</p>
+        </div>
+        <div class="set-pin-row">
+          <input name="pin" type="password" inputmode="numeric" minlength="4" maxlength="6" required placeholder="4–6 digit PIN">
+          <button type="submit" class="btn btn-primary sm">Save PIN</button>
+        </div>
+        <p class="form-err" id="setPinErr"></p>
+      </form>
+
       <div class="loyalty-card">
         <div class="loy-top">
           <span>🎁 Every 3 Orders = 1 Unique Gift</span>
@@ -749,6 +769,7 @@
     </div>
 
     <div class="dash-body" id="adminDashView" hidden>
+      <div class="admin-db-bar" id="adminDbStatus">Checking database connection…</div>
       <div class="admin-stats" id="adminStats"></div>
 
       <div class="dash-tabs admin-tabs" role="tablist">

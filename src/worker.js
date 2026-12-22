@@ -72,6 +72,19 @@ async function handleApi(request, env, route) {
   }
 
   try {
+    if (route === '/health' && method === 'GET') {
+      const pCount = await db.prepare('SELECT COUNT(*) as c FROM products').first();
+      const oCount = await db.prepare('SELECT COUNT(*) as c FROM orders').first();
+      const uCount = await db.prepare('SELECT COUNT(*) as c FROM users').first();
+      return json({
+        ok: true,
+        dbBound: true,
+        products: pCount?.c || 0,
+        orders: oCount?.c || 0,
+        users: uCount?.c || 0
+      });
+    }
+
     if (route === '/products' && method === 'GET') {
       const { results } = await db
         .prepare('SELECT * FROM products WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')
@@ -143,7 +156,7 @@ async function handleApi(request, env, route) {
       const auth = await verifyToken(getBearer(request), secret);
       if (!auth || auth.role !== 'user') return err('Unauthorized', 401);
       const user = await db.prepare(
-        'SELECT id, phone, name, email, birthday, wedding_date, address, city, pincode, order_count FROM users WHERE phone = ?'
+        "SELECT id, phone, name, email, birthday, wedding_date, address, city, pincode, order_count, pin_hash = 'GUEST' as needs_pin FROM users WHERE phone = ?"
       ).bind(auth.phone).first();
       if (!user) return err('User not found', 404);
 
@@ -177,6 +190,16 @@ async function handleApi(request, env, route) {
         String(body.pincode || '').trim(),
         auth.phone
       ).run();
+      return json({ ok: true });
+    }
+
+    if (route === '/user/set-pin' && method === 'POST') {
+      const auth = await verifyToken(getBearer(request), secret);
+      if (!auth || auth.role !== 'user') return err('Unauthorized', 401);
+      const pin = String(body.pin || '').trim();
+      if (!/^\d{4,6}$/.test(pin)) return err('PIN must be 4 to 6 digits.');
+      const pinHash = await sha256(`${auth.phone}:${pin}`);
+      await db.prepare('UPDATE users SET pin_hash = ? WHERE phone = ?').bind(pinHash, auth.phone).run();
       return json({ ok: true });
     }
 
@@ -216,17 +239,23 @@ async function handleApi(request, env, route) {
         body.payment || 'UPI / Online Payment (Prepaid)'
       ).run();
 
-      const existingUser = await db.prepare('SELECT id FROM users WHERE phone = ?').bind(phone).first();
+      const existingUser = await db.prepare('SELECT id, pin_hash FROM users WHERE phone = ?').bind(phone).first();
+      let needsPin = true;
       if (existingUser) {
+        needsPin = existingUser.pin_hash === 'GUEST';
         await db.prepare(
-          "UPDATE users SET order_count = order_count + 1, address = COALESCE(NULLIF(address, ''), ?), city = COALESCE(NULLIF(city, ''), ?), pincode = COALESCE(NULLIF(pincode, ''), ?) WHERE phone = ?"
-        ).bind(body.customer.address, body.customer.city || 'Chennai', body.customer.pincode, phone).run();
+          "UPDATE users SET name = COALESCE(NULLIF(name, ''), ?), order_count = order_count + 1, address = COALESCE(NULLIF(address, ''), ?), city = COALESCE(NULLIF(city, ''), ?), pincode = COALESCE(NULLIF(pincode, ''), ?) WHERE phone = ?"
+        ).bind(body.customer.name, body.customer.address, body.customer.city || 'Chennai', body.customer.pincode, phone).run();
       } else {
         await db.prepare(
           "INSERT INTO users (phone, name, email, pin_hash, address, city, pincode, order_count) VALUES (?, ?, ?, 'GUEST', ?, ?, ?, 1)"
         ).bind(phone, body.customer.name, body.customer.email || '', body.customer.address, body.customer.city || 'Chennai', body.customer.pincode).run();
       }
-      return json({ ok: true, id: body.id });
+      const user = await db.prepare(
+        "SELECT id, phone, name, email, birthday, wedding_date, address, city, pincode, order_count, pin_hash = 'GUEST' as needs_pin FROM users WHERE phone = ?"
+      ).bind(phone).first();
+      const token = await signToken({ role: 'user', phone, exp: Date.now() + 30 * 86400000 }, secret);
+      return json({ ok: true, id: body.id, needsPin, token, user });
     }
 
     if (route === '/admin/login' && method === 'POST') {

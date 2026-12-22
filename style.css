@@ -1101,6 +1101,45 @@ h1,h2,h3,.brand-name{
   margin-bottom:14px;
 }
 .dash-bar b{display:block;font-size:15px}
+.set-pin-banner{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:14px;
+  margin-bottom:14px;
+  border-radius:16px;
+  border:1.5px solid var(--primary);
+  background:color-mix(in srgb,var(--primary) 8%,var(--surface));
+}
+.set-pin-banner b{font-size:14px;color:var(--primary);display:block;margin-bottom:2px}
+.set-pin-row{display:flex;gap:8px;align-items:center}
+.set-pin-row input{
+  flex:1;
+  min-width:0;
+  border:1.5px solid var(--line);
+  background:var(--bg);
+  border-radius:999px;
+  padding:9px 14px;
+  font-size:14px;
+  outline:0;
+}
+.set-pin-row input:focus{border-color:var(--primary)}
+.admin-db-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:9px 14px;
+  margin-bottom:12px;
+  border-radius:12px;
+  font-size:12.5px;
+  font-weight:600;
+  background:var(--surface);
+  border:1px solid var(--line);
+}
+.admin-db-bar.ok{border-color:var(--success);color:var(--success)}
+.admin-db-bar.warn{border-color:var(--danger);color:var(--danger)}
 .loyalty-card{
   background:linear-gradient(135deg,color-mix(in srgb,var(--wine) 10%,var(--surface)),color-mix(in srgb,var(--gold) 14%,var(--surface)));
   border:1.5px solid var(--gold);

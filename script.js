@@ -618,7 +618,9 @@
   }
   const waLink = o => `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(waText(o))}`;
 
-  form.addEventListener('submit', e => {
+  let lastPlacedOrder = null;
+
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     const err = $('#formErr'); err.textContent = '';
     const f = Object.fromEntries(new FormData(form).entries());
@@ -644,17 +646,28 @@
       payment: f.payment
     };
 
-    orders.unshift(order); save('aara_orders', orders);     // saved on customer side
-    submitOrderToBackend(order);                            // save to Cloudflare D1 / local DB
+    orders.unshift(order); save('aara_orders', orders);
     const link = waLink(order);
-    window.open(link, '_blank', 'noopener');                // send details to office WhatsApp
+    window.open(link, '_blank', 'noopener');
+
+    const res = await submitOrderToBackend(order);
+    if (res && res.token && res.user) {
+      userToken = res.token;
+      currentUser = res.user;
+      save('aara_user_token', userToken);
+      save('aara_user_profile', currentUser);
+    }
 
     cart = {}; coupon = null; save('aara_cart', cart); save('aara_coupon', null);
     updateBadges(); renderCart(); form.reset(); form.city.value = 'Chennai';
 
+    lastPlacedOrder = { id: order.id, wa: link };
     $('#successId').textContent = order.id;
     $('#successWa').href = link;
-    openPanel('successModal');
+
+    // Navigate directly to customer dashboard and push to set PIN for future use
+    toast('Order placed! Check your dashboard.');
+    openPanel('userModal');
   });
 
   $('#copyId').addEventListener('click', () => {
@@ -764,24 +777,28 @@
 
   async function submitOrderToBackend(order) {
     try {
-      await api('/orders', 'POST', order);
+      return await api('/orders', 'POST', order);
     } catch {
       const db = getLocalDb();
       db.orders.unshift({ ...order, user_phone: order.customer.phone, customer_name: order.customer.name, created_at: order.date });
       let u = db.users.find(x => x.phone === order.customer.phone);
+      let needsPin = true;
       if (u) {
+        needsPin = !u.registered;
         u.order_count = (u.order_count || 0) + 1;
         if (!u.address) u.address = order.customer.address;
         if (!u.pincode) u.pincode = order.customer.pincode;
       } else {
-        db.users.push({
+        u = {
           id: Date.now(), phone: order.customer.phone, name: order.customer.name,
-          email: order.customer.email || '', pin: '', registered: false,
+          email: order.customer.email || '', pin: '', registered: false, needs_pin: 1,
           birthday: '', wedding_date: '', address: order.customer.address,
           city: order.customer.city, pincode: order.customer.pincode, order_count: 1
-        });
+        };
+        db.users.push(u);
       }
       saveLocalDb(db);
+      return { ok: true, id: order.id, needsPin, token: 'local-' + u.phone, user: { ...u, needs_pin: needsPin ? 1 : 0 } };
     }
   }
 
@@ -843,6 +860,20 @@
 
     $('#uDashName').textContent = currentUser.name || 'Valued Customer';
     $('#uDashPhone').textContent = `+91 ${currentUser.phone}`;
+
+    const waBar = $('#lastOrderWaBar');
+    if (lastPlacedOrder) {
+      waBar.hidden = false;
+      $('#dashLastOrderId').textContent = lastPlacedOrder.id;
+      $('#dashLastOrderWa').href = lastPlacedOrder.wa;
+    } else {
+      waBar.hidden = true;
+    }
+
+    const pinForm = $('#setPinForm');
+    const needsPin = !!(currentUser.needs_pin || currentUser.registered === false);
+    pinForm.hidden = !needsPin;
+    $('#setPinErr').textContent = '';
 
     const count = Number(currentUser.order_count || data.orders.length || 0);
     const mod = count % 3;
@@ -1011,8 +1042,32 @@
     toast('Profile & special dates saved!');
   });
 
+  $('#setPinForm input[name="pin"]').addEventListener('input', e => {
+    e.target.value = e.target.value.replace(/\D/g, '');
+  });
+  $('#setPinForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pin = e.target.pin.value.trim();
+    const errEl = $('#setPinErr'); errEl.textContent = '';
+    if (!/^\d{4,6}$/.test(pin)) { errEl.textContent = 'PIN must be 4 to 6 digits.'; return; }
+    try {
+      await api('/user/set-pin', 'POST', { pin }, userToken);
+    } catch (ex) {
+      if (ex.message !== 'LOCAL_MODE') { errEl.textContent = ex.message; return; }
+      const db = getLocalDb();
+      const u = db.users.find(x => x.phone === currentUser.phone);
+      if (u) { u.pin = pin; u.registered = true; u.needs_pin = 0; saveLocalDb(db); }
+    }
+    currentUser.needs_pin = 0;
+    currentUser.registered = true;
+    save('aara_user_profile', currentUser);
+    e.target.reset();
+    e.target.hidden = true;
+    toast('🔐 PIN saved! Use your phone & PIN anytime.');
+  });
+
   $('#userLogoutBtn').addEventListener('click', () => {
-    userToken = ''; currentUser = null;
+    userToken = ''; currentUser = null; lastPlacedOrder = null;
     save('aara_user_token', ''); save('aara_user_profile', null);
     openUserDashboard();
   });
@@ -1069,8 +1124,11 @@
   });
 
   async function loadAdminDashboard() {
+    const dbBar = $('#adminDbStatus');
+    let isLive = false;
     try {
       adminData = await api('/admin/dashboard', 'GET', null, adminToken);
+      isLive = true;
     } catch (ex) {
       if (ex.status === 401) {
         adminToken = ''; save('aara_admin_token', '');
@@ -1079,10 +1137,19 @@
         return;
       }
       if (ex.message !== 'LOCAL_MODE') {
+        dbBar.className = 'admin-db-bar warn';
+        dbBar.textContent = '🔴 Database Error: ' + ex.message;
         toast('Admin error: ' + ex.message);
         return;
       }
       adminData = getLocalDb();
+    }
+    if (isLive) {
+      dbBar.className = 'admin-db-bar ok';
+      dbBar.textContent = `🟢 Connected to Cloudflare D1 (${adminData.products.length} products • ${adminData.orders.length} orders • ${adminData.users.length} customers)`;
+    } else {
+      dbBar.className = 'admin-db-bar warn';
+      dbBar.textContent = '🟡 Local Browser Mode — Bind D1 database "DB" in Cloudflare Worker Settings for live sync.';
     }
     renderAdminStats();
     renderAdminOrders();
