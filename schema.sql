@@ -1,5 +1,3 @@
--- Aara Giftz – Cloudflare D1 Database Schema
-
 CREATE TABLE IF NOT EXISTS products (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   sort_order INTEGER NOT NULL DEFAULT 0,
