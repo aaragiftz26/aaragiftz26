@@ -9,9 +9,14 @@
     shipFee: 60,                   // delivery charge
     freeShipAbove: 999,            // free delivery above this subtotal
     coupons: {
-      AARA10:    { type: 'percent', value: 10, min: 0,    cap: 300, text: '10% off (max ₹300)' },
-      WELCOME50: { type: 'flat',    value: 50, min: 499,            text: '₹50 off' },
+      AARA10: { type: 'percent', value: 10, min: 0, cap: 300, text: '10% off (max ₹300)' },
+      WELCOME50: { type: 'flat', value: 50, min: 499, text: '₹50 off' },
       FESTIVE15: { type: 'percent', value: 15, min: 1500, cap: 600, text: '15% off (max ₹600)' }
+    },
+    emailjs: {
+      serviceId: 'service_fqaxzlk',
+      templateId: 'template_5bdjpxr',
+      publicKey: 'bLpydS5ToJjUn9jZv'
     }
   };
 
@@ -26,128 +31,129 @@
   });
   const V = (label, price, mrp, size) => ({ label, price, mrp, size });
 
-  const PRODUCTS = [
+  const DEFAULT_PRODUCTS = [
     // --- Pipe Cleaners: Flowers & Bouquets (Page 4) ---
-    P(1,  'Pipe Cleaner Single Tulip',         'Pipe Cleaners', 49,  79,  'tulip,flower',      'pink,tulip',      'Single Stem (30 cm)', 'Handcrafted fuzzy pipe cleaner tulip stem. Available as a single stem or wrapped mini bouquet.', 'Popular', [
+    P(1, 'Pipe Cleaner Single Tulip', 'Pipe Cleaners', 49, 79, 'tulip,flower', 'pink,tulip', 'Single Stem (30 cm)', 'Handcrafted fuzzy pipe cleaner tulip stem. Available as a single stem or wrapped mini bouquet.', 'Popular', [
       V('Without Bouquet', 49, 79, 'Single Stem (30 cm)'),
       V('With Bouquet Wrap', 89, 129, 'Single Stem Bouquet')
     ]),
-    P(2,  'Big Bouquet Tulip Flower',          'Pipe Cleaners', 399, 499, 'tulip,bouquet',     'flower,bouquet',  'Large (7–9 Stems)', 'Lush handmade pipe cleaner tulip bouquet wrapped in premium Korean-style paper and ribbon.', 'Bestseller'),
-    P(3,  'Pipe Cleaner Rose',                 'Pipe Cleaners', 79,  119, 'red,rose',          'rose,flower',     'Single Stem (30 cm)', 'Everlasting handcrafted pipe cleaner rose that never wilts.', '', [
+    P(2, 'Big Bouquet Tulip Flower', 'Pipe Cleaners', 399, 499, 'tulip,bouquet', 'flower,bouquet', 'Large (7–9 Stems)', 'Lush handmade pipe cleaner tulip bouquet wrapped in premium Korean-style paper and ribbon.', 'Bestseller'),
+    P(3, 'Pipe Cleaner Rose', 'Pipe Cleaners', 79, 119, 'red,rose', 'rose,flower', 'Single Stem (30 cm)', 'Everlasting handcrafted pipe cleaner rose that never wilts.', '', [
       V('Without Bouquet', 79, 119, 'Single Stem (30 cm)'),
       V('With Bouquet Wrap', 99, 149, 'Single Rose Bouquet')
     ]),
-    P(4,  'Pipe Cleaner Sunflower',            'Pipe Cleaners', 129, 179, 'sunflower',         'sunflower,gift',  'Single Stem (32 cm)', 'Bright handcrafted pipe cleaner sunflower with layered petals and leaf stem.', '', [
+    P(4, 'Pipe Cleaner Sunflower', 'Pipe Cleaners', 129, 179, 'sunflower', 'sunflower,gift', 'Single Stem (32 cm)', 'Bright handcrafted pipe cleaner sunflower with layered petals and leaf stem.', '', [
       V('Without Bouquet', 129, 179, 'Single Stem (32 cm)'),
       V('With Bouquet Wrap', 199, 269, 'Wrapped Bouquet')
     ]),
-    P(5,  'Pipe Cleaner Sunflower Pot',        'Pipe Cleaners', 199, 279, 'sunflower,pot',     'potted,flower',   'Mini Pot (18 cm)', 'Cute desk-friendly potted pipe cleaner sunflower for study tables and gifting.'),
-    P(6,  'Mixed Mini Flower Bouquet',         'Pipe Cleaners', 249, 349, 'mini,bouquet',      'pastel,flowers',  'Mini (5 Stems)', 'Charming pastel mix of handcrafted pipe cleaner blooms in gift wrap.'),
-    P(7,  'Mixed Flower Large Bouquet',        'Pipe Cleaners', 599, 799, 'flower,bouquet',    'floral,wrap',     'Large (12+ Stems)', 'Grand assorted pipe cleaner floral bouquet with filler leaves and satin bow.', 'Bestseller'),
-    P(8,  'Pipe Cleaner Teddy',                'Pipe Cleaners', 149, 199, 'teddy,bear',        'cute,plush',      'Mini (12 cm)', 'Adorable handmade fuzzy pipe cleaner teddy bear keepsake.'),
-    P(9,  'Pipe Cleaner Butterfly',            'Pipe Cleaners', 49,  79,  'butterfly,craft',   'butterfly,pink',  'Mini (8 cm)', 'Delicate handcrafted pipe cleaner butterfly topper for bouquets or decor.'),
-    P(10, 'Pipe Cleaner Bunny',                'Pipe Cleaners', 99,  139, 'bunny,craft',       'rabbit,cute',     'Mini (10 cm)', 'Sweet handmade pipe cleaner bunny charm/figurine.'),
-    P(11, 'Pipe Cleaner Cute Cats',            'Pipe Cleaners', 149, 199, 'cat,craft',         'kitten,cute',     'Mini (11 cm)', 'Playful handcrafted pipe cleaner kitty figurine for cat lovers.'),
-    P(12, 'Pipe Cleaner Flower Ring',          'Pipe Cleaners', 49,  79,  'flower,ring',       'floral,ring',     'Adjustable', 'Cute wearable handcrafted pipe cleaner flower ring.'),
+    P(5, 'Pipe Cleaner Sunflower Pot', 'Pipe Cleaners', 199, 279, 'sunflower,pot', 'potted,flower', 'Mini Pot (18 cm)', 'Cute desk-friendly potted pipe cleaner sunflower for study tables and gifting.'),
+    P(6, 'Mixed Mini Flower Bouquet', 'Pipe Cleaners', 249, 349, 'mini,bouquet', 'pastel,flowers', 'Mini (5 Stems)', 'Charming pastel mix of handcrafted pipe cleaner blooms in gift wrap.'),
+    P(7, 'Mixed Flower Large Bouquet', 'Pipe Cleaners', 599, 799, 'flower,bouquet', 'floral,wrap', 'Large (12+ Stems)', 'Grand assorted pipe cleaner floral bouquet with filler leaves and satin bow.', 'Bestseller'),
+    P(8, 'Pipe Cleaner Teddy', 'Pipe Cleaners', 149, 199, 'teddy,bear', 'cute,plush', 'Mini (12 cm)', 'Adorable handmade fuzzy pipe cleaner teddy bear keepsake.'),
+    P(9, 'Pipe Cleaner Butterfly', 'Pipe Cleaners', 49, 79, 'butterfly,craft', 'butterfly,pink', 'Mini (8 cm)', 'Delicate handcrafted pipe cleaner butterfly topper for bouquets or decor.'),
+    P(10, 'Pipe Cleaner Bunny', 'Pipe Cleaners', 99, 139, 'bunny,craft', 'rabbit,cute', 'Mini (10 cm)', 'Sweet handmade pipe cleaner bunny charm/figurine.'),
+    P(11, 'Pipe Cleaner Cute Cats', 'Pipe Cleaners', 149, 199, 'cat,craft', 'kitten,cute', 'Mini (11 cm)', 'Playful handcrafted pipe cleaner kitty figurine for cat lovers.'),
+    P(12, 'Pipe Cleaner Flower Ring', 'Pipe Cleaners', 49, 79, 'flower,ring', 'floral,ring', 'Adjustable', 'Cute wearable handcrafted pipe cleaner flower ring.'),
 
     // --- Frames, Polaroids & Hampers (Page 2) ---
-    P(13, 'Polaroids (Set of 8)',              'Frames & Polaroids', 149, 199, 'polaroid,photos',   'photo,prints',    '8 Prints (3×4 in)', '8 glossy custom photo polaroids with your favourite memories and optional captions.', 'Popular'),
-    P(14, 'Mini Photo Frame',                  'Frames & Polaroids', 99,  149, 'mini,frame',        'photo,frame',     '4×4 in', 'Compact tabletop photo frame customised with your photo.'),
-    P(15, 'A4 Photo Frame',                    'Frames & Polaroids', 299, 399, 'photo,frame',       'wall,frame',      'A4 (21×30 cm)', 'Classic A4 personalised photo frame for wall or desk display.'),
-    P(16, 'Gift Hamper',                       'Hampers',            199, 299, 'gift,hamper',       'gift,box',        'Mini to Luxury', 'Curated Aara Giftz hamper packed with goodies, ribbon, and a custom message card.', 'Bestseller', [
+    P(13, 'Polaroids (Set of 8)', 'Frames & Polaroids', 149, 199, 'polaroid,photos', 'photo,prints', '8 Prints (3×4 in)', '8 glossy custom photo polaroids with your favourite memories and optional captions.', 'Popular'),
+    P(14, 'Mini Photo Frame', 'Frames & Polaroids', 99, 149, 'mini,frame', 'photo,frame', '4×4 in', 'Compact tabletop photo frame customised with your photo.'),
+    P(15, 'A4 Photo Frame', 'Frames & Polaroids', 299, 399, 'photo,frame', 'wall,frame', 'A4 (21×30 cm)', 'Classic A4 personalised photo frame for wall or desk display.'),
+    P(16, 'Gift Hamper', 'Hampers', 199, 299, 'gift,hamper', 'gift,box', 'Mini to Luxury', 'Curated Aara Giftz hamper packed with goodies, ribbon, and a custom message card.', 'Bestseller', [
       V('Mini Hamper', 199, 299, 'Mini Box'),
       V('Classic Hamper', 499, 649, 'Medium Box'),
       V('Premium Hamper', 999, 1299, 'Large Box'),
       V('Luxury Hamper', 1999, 2499, 'Grand Box')
     ]),
-    P(17, 'Mixed Accessories Hamper',          'Hampers',            499, 649, 'accessories,gift',  'hair,clips',      'Medium Box', 'Curated box of trendy hair clips, scrunchies, keychains, and cute accessories.'),
+    P(17, 'Mixed Accessories Hamper', 'Hampers', 499, 649, 'accessories,gift', 'hair,clips', 'Medium Box', 'Curated box of trendy hair clips, scrunchies, keychains, and cute accessories.'),
 
     // --- Curated & Custom Bouquets (Page 1 & 3) ---
-    P(18, 'Mini Bouquet',                      'Bouquets', 199,  279, 'mini,bouquet',      'gift,bouquet',    'Mini (25 cm)', 'Petite gift bouquet ideal for quick surprises and return gifts.'),
-    P(19, 'Regular Bouquet',                   'Bouquets', 399,  499, 'gift,bouquet',      'flower,wrap',     'Regular (35 cm)', 'Balanced signature bouquet with layered wrapping and satin ribbon.'),
-    P(20, 'Premium Bouquet',                   'Bouquets', 699,  899, 'luxury,bouquet',    'rose,bouquet',    'Premium (45 cm)', 'Full-bodied premium bouquet crafted for birthdays and anniversaries.', 'Popular'),
-    P(21, 'Luxury Bouquet',                    'Bouquets', 999,  1299,'luxury,flowers',    'roses,gift',      'Luxury (55 cm)', 'Statement luxury bouquet with rich floral & keepsake styling.'),
-    P(22, 'Customized Bouquet',                'Bouquets', 1299, 1599,'custom,bouquet',    'gift,hamper',     'Custom (55+ cm)', 'Fully tailored bouquet designed around your theme, colours, and add-ons.'),
-    P(23, 'Snacks Bouquet',                    'Bouquets', 399,  499, 'snacks,gift',       'chocolate,snacks','Regular / Large', 'Fun bouquet packed with favourite crispy snacks and treats.', '', [
+    P(18, 'Mini Bouquet', 'Bouquets', 199, 279, 'mini,bouquet', 'gift,bouquet', 'Mini (25 cm)', 'Petite gift bouquet ideal for quick surprises and return gifts.'),
+    P(19, 'Regular Bouquet', 'Bouquets', 399, 499, 'gift,bouquet', 'flower,wrap', 'Regular (35 cm)', 'Balanced signature bouquet with layered wrapping and satin ribbon.'),
+    P(20, 'Premium Bouquet', 'Bouquets', 699, 899, 'luxury,bouquet', 'rose,bouquet', 'Premium (45 cm)', 'Full-bodied premium bouquet crafted for birthdays and anniversaries.', 'Popular'),
+    P(21, 'Luxury Bouquet', 'Bouquets', 999, 1299, 'luxury,flowers', 'roses,gift', 'Luxury (55 cm)', 'Statement luxury bouquet with rich floral & keepsake styling.'),
+    P(22, 'Customized Bouquet', 'Bouquets', 1299, 1599, 'custom,bouquet', 'gift,hamper', 'Custom (55+ cm)', 'Fully tailored bouquet designed around your theme, colours, and add-ons.'),
+    P(23, 'Snacks Bouquet', 'Bouquets', 399, 499, 'snacks,gift', 'chocolate,snacks', 'Regular / Large', 'Fun bouquet packed with favourite crispy snacks and treats.', '', [
       V('Regular', 399, 499, 'Regular (6–8 items)'),
       V('Medium', 599, 749, 'Medium (10–12 items)'),
       V('Large', 799, 999, 'Large (15+ items)')
     ]),
-    P(24, 'Kinder Joy Bouquet',                'Bouquets', 399,  499, 'candy,gift',        'chocolate,gift',  'Regular / Large', 'Playful Kinder Joy bouquet loved by kids and sweet-tooths alike.', 'New', [
+    P(24, 'Kinder Joy Bouquet', 'Bouquets', 399, 499, 'candy,gift', 'chocolate,gift', 'Regular / Large', 'Playful Kinder Joy bouquet loved by kids and sweet-tooths alike.', 'New', [
       V('Regular (4 pcs)', 399, 499, 'Regular'),
       V('Large (8+ pcs)', 799, 999, 'Large')
     ]),
-    P(25, 'Chocolate + Rose Bouquet',          'Bouquets', 599,  749, 'chocolate,rose',    'roses,chocolate', 'Medium / Large', 'Romantic pairing of rich chocolates and everlasting roses.', 'Bestseller', [
+    P(25, 'Chocolate + Rose Bouquet', 'Bouquets', 599, 749, 'chocolate,rose', 'roses,chocolate', 'Medium / Large', 'Romantic pairing of rich chocolates and everlasting roses.', 'Bestseller', [
       V('Medium', 599, 749, 'Medium'),
       V('Large', 999, 1249, 'Large')
     ]),
-    P(26, 'Mini Teddy Bouquet',                'Bouquets', 499,  649, 'teddy,bouquet',     'teddy,roses',     'Medium / Large', 'Cute mini teddy nestled in floral wrapping with ribbon.', '', [
+    P(26, 'Mini Teddy Bouquet', 'Bouquets', 499, 649, 'teddy,bouquet', 'teddy,roses', 'Medium / Large', 'Cute mini teddy nestled in floral wrapping with ribbon.', '', [
       V('Medium', 499, 649, 'Medium'),
       V('Large', 799, 999, 'Large')
     ]),
-    P(27, 'Money Bouquet',                     'Bouquets', 499,  649, 'gift,bouquet',      'ribbon,gift',     'Making Charge + Cash', 'Elegant folded currency bouquet (₹499 making charge + your chosen cash value confirmed on WhatsApp).'),
-    P(28, 'Makeup Bouquet',                    'Bouquets', 599,  749, 'makeup,gift',       'cosmetics,gift',  'Regular / Luxury', 'Glamorous bouquet curated with beauty & makeup essentials.', '', [
+    P(27, 'Money Bouquet', 'Bouquets', 499, 649, 'gift,bouquet', 'ribbon,gift', 'Making Charge + Cash', 'Elegant folded currency bouquet (₹499 making charge + your chosen cash value confirmed on WhatsApp).'),
+    P(28, 'Makeup Bouquet', 'Bouquets', 599, 749, 'makeup,gift', 'cosmetics,gift', 'Regular / Luxury', 'Glamorous bouquet curated with beauty & makeup essentials.', '', [
       V('Regular', 599, 749, 'Regular'),
       V('Premium', 999, 1249, 'Premium'),
       V('Luxury', 1499, 1899, 'Luxury')
     ]),
-    P(29, 'Skincare Bouquet',                  'Bouquets', 599,  749, 'skincare,gift',     'spa,gift',        'Regular / Luxury', 'Pampering self-care bouquet with sheet masks, lip balm, and skincare treats.', '', [
+    P(29, 'Skincare Bouquet', 'Bouquets', 599, 749, 'skincare,gift', 'spa,gift', 'Regular / Luxury', 'Pampering self-care bouquet with sheet masks, lip balm, and skincare treats.', '', [
       V('Regular', 599, 749, 'Regular'),
       V('Premium', 999, 1249, 'Premium'),
       V('Luxury', 1499, 1899, 'Luxury')
     ]),
-    P(30, 'Accessories Bouquet',               'Bouquets', 299,  399, 'hair,accessories',  'jewelry,gift',    'Mini / Large', 'Trendy bouquet filled with clips, scrunchies, and everyday accessories.', '', [
+    P(30, 'Accessories Bouquet', 'Bouquets', 299, 399, 'hair,accessories', 'jewelry,gift', 'Mini / Large', 'Trendy bouquet filled with clips, scrunchies, and everyday accessories.', '', [
       V('Mini', 299, 399, 'Mini'),
       V('Large', 699, 899, 'Large')
     ]),
-    P(31, 'Memory Photo Bouquet',              'Bouquets', 399,  499, 'photo,gift',        'polaroid,gift',   'Regular / Large', 'Heartfelt bouquet featuring your printed memories and fairy-style wrap.', '', [
+    P(31, 'Memory Photo Bouquet', 'Bouquets', 399, 499, 'photo,gift', 'polaroid,gift', 'Regular / Large', 'Heartfelt bouquet featuring your printed memories and fairy-style wrap.', '', [
       V('Regular', 399, 499, 'Regular'),
       V('Large', 799, 999, 'Large')
     ]),
-    P(32, 'Special Combo Gift Bouquet',        'Bouquets', 699,  899, 'combo,gift',        'gift,bouquet',    'Combo Size', 'All-in-one combo bouquet blending chocolates, flowers, and a cute keepsake.'),
-    P(33, 'Korean Rose Bouquet',               'Bouquets', 399,  499, 'rose,bouquet',      'korean,flowers',  'Regular / Large', 'Aesthetic Korean-style matte-wrapped rose bouquet.', 'Popular', [
+    P(32, 'Special Combo Gift Bouquet', 'Bouquets', 699, 899, 'combo,gift', 'gift,bouquet', 'Combo Size', 'All-in-one combo bouquet blending chocolates, flowers, and a cute keepsake.'),
+    P(33, 'Korean Rose Bouquet', 'Bouquets', 399, 499, 'rose,bouquet', 'korean,flowers', 'Regular / Large', 'Aesthetic Korean-style matte-wrapped rose bouquet.', 'Popular', [
       V('Regular', 399, 499, 'Regular'),
       V('Large', 799, 999, 'Large')
     ]),
-    P(34, 'Sunflower Bouquet',                 'Bouquets', 599,  749, 'sunflower,bouquet', 'sunflower,wrap',  'Standard (40 cm)', 'Cheerful golden sunflower bouquet wrapped in warm neutral paper.'),
+    P(34, 'Sunflower Bouquet', 'Bouquets', 599, 749, 'sunflower,bouquet', 'sunflower,wrap', 'Standard (40 cm)', 'Cheerful golden sunflower bouquet wrapped in warm neutral paper.'),
 
     // --- Chocolate Bouquets (Page 3) ---
-    P(35, 'Ferrero Rocher Bouquet',            'Chocolate Bouquets', 499, 649, 'chocolate,gold',   'truffle,gift',   'Regular / Grand', 'Luxurious Ferrero Rocher chocolate bouquet with golden accents.', 'Bestseller', [
+    P(35, 'Ferrero Rocher Bouquet', 'Chocolate Bouquets', 499, 649, 'chocolate,gold', 'truffle,gift', 'Regular / Grand', 'Luxurious Ferrero Rocher chocolate bouquet with golden accents.', 'Bestseller', [
       V('Regular', 499, 649, 'Regular'),
       V('Grand', 999, 1299, 'Grand')
     ]),
-    P(36, 'Dairy Milk Bouquet',                'Chocolate Bouquets', 299, 399, 'chocolate,bar',    'milk,chocolate', 'Mini / Large', 'Classic Cadbury Dairy Milk bouquet wrapped with purple & gold ribbon.', '', [
+    P(36, 'Dairy Milk Bouquet', 'Chocolate Bouquets', 299, 399, 'chocolate,bar', 'milk,chocolate', 'Mini / Large', 'Classic Cadbury Dairy Milk bouquet wrapped with purple & gold ribbon.', '', [
       V('Mini', 299, 399, 'Mini'),
       V('Large', 699, 899, 'Large')
     ]),
-    P(37, 'KitKat Bouquet',                    'Chocolate Bouquets', 299, 399, 'chocolate,wafer',  'candy,bar',      'Mini / Large', 'Crispy KitKat chocolate bouquet for break-time smiles.', '', [
+    P(37, 'KitKat Bouquet', 'Chocolate Bouquets', 299, 399, 'chocolate,wafer', 'candy,bar', 'Mini / Large', 'Crispy KitKat chocolate bouquet for break-time smiles.', '', [
       V('Mini', 299, 399, 'Mini'),
       V('Large', 599, 749, 'Large')
     ]),
 
     // --- Accessories & Decor (Page 3) ---
-    P(38, 'Cute Hair Clips',                   'Accessories & Decor', 49,  79,  'hair,clip',       'hair,accessories','Set / Single', 'Aesthetic pastel & pearl hair clips for everyday styling.'),
-    P(39, 'Key Chains',                        'Accessories & Decor', 49,  79,  'keychain',        'keyring,gift',    'Standard', 'Cute bag & key charm keychains for gifting and return favours.'),
-    P(40, 'Photo Frame Decoration',            'Accessories & Decor', 149, 199, 'photo,frame',     'decor,frame',     'Mini / A4', 'Custom decorated photo frame with floral & pearl embellishments.', '', [
+    P(38, 'Cute Hair Clips', 'Accessories & Decor', 49, 79, 'hair,clip', 'hair,accessories', 'Set / Single', 'Aesthetic pastel & pearl hair clips for everyday styling.'),
+    P(39, 'Key Chains', 'Accessories & Decor', 49, 79, 'keychain', 'keyring,gift', 'Standard', 'Cute bag & key charm keychains for gifting and return favours.'),
+    P(40, 'Photo Frame Decoration', 'Accessories & Decor', 149, 199, 'photo,frame', 'decor,frame', 'Mini / A4', 'Custom decorated photo frame with floral & pearl embellishments.', '', [
       V('Standard', 149, 199, '5×7 in'),
       V('Deluxe', 299, 399, 'A4 Size')
     ]),
-    P(41, 'Mini Plant Pot',                    'Accessories & Decor', 199, 269, 'mini,plant',      'succulent,pot',   'Mini (10 cm)', 'Adorable mini decorative plant pot for desks and shelves.'),
-    P(42, 'Mini Mushrooms',                    'Accessories & Decor', 199, 269, 'mushroom,decor',  'craft,decor',     'Mini Set', 'Whimsical handcrafted mini mushroom decor pieces.'),
-    P(43, 'Letter Keychains',                  'Accessories & Decor', 59,  89,  'resin,keychain',  'alphabet,charm',  'Custom Initial', 'Personalised initial letter keychain in glossy finish.'),
-    P(44, 'Wall Decors',                       'Accessories & Decor', 250, 329, 'wall,decor',      'room,decor',      'Medium', 'Handcrafted aesthetic wall hanging decor for bedrooms and gift corners.'),
-    P(45, 'Hair Band Clips',                   'Accessories & Decor', 149, 199, 'hairband',        'headband,cute',   'Standard', 'Stylish hair band and clip combo set.'),
-    P(46, 'Phone Charms',                      'Accessories & Decor', 79,  119, 'phone,charm',     'beaded,charm',    'Standard', 'Trendy beaded aesthetic phone strap charm.'),
-    P(47, 'Mini Baskets',                      'Accessories & Decor', 199, 269, 'mini,basket',     'woven,basket',    'Mini (14 cm)', 'Cute woven mini gift basket for hampers and desk storage.')
+    P(41, 'Mini Plant Pot', 'Accessories & Decor', 199, 269, 'mini,plant', 'succulent,pot', 'Mini (10 cm)', 'Adorable mini decorative plant pot for desks and shelves.'),
+    P(42, 'Mini Mushrooms', 'Accessories & Decor', 199, 269, 'mushroom,decor', 'craft,decor', 'Mini Set', 'Whimsical handcrafted mini mushroom decor pieces.'),
+    P(43, 'Letter Keychains', 'Accessories & Decor', 59, 89, 'resin,keychain', 'alphabet,charm', 'Custom Initial', 'Personalised initial letter keychain in glossy finish.'),
+    P(44, 'Wall Decors', 'Accessories & Decor', 250, 329, 'wall,decor', 'room,decor', 'Medium', 'Handcrafted aesthetic wall hanging decor for bedrooms and gift corners.'),
+    P(45, 'Hair Band Clips', 'Accessories & Decor', 149, 199, 'hairband', 'headband,cute', 'Standard', 'Stylish hair band and clip combo set.'),
+    P(46, 'Phone Charms', 'Accessories & Decor', 79, 119, 'phone,charm', 'beaded,charm', 'Standard', 'Trendy beaded aesthetic phone strap charm.'),
+    P(47, 'Mini Baskets', 'Accessories & Decor', 199, 269, 'mini,basket', 'woven,basket', 'Mini (14 cm)', 'Cute woven mini gift basket for hampers and desk storage.')
   ];
+  let PRODUCTS = [...DEFAULT_PRODUCTS];
 
   /* ---------- Helpers ---------- */
-  const $  = (s, r = document) => r.querySelector(s);
+  const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const money = n => '₹' + Math.round(n).toLocaleString('en-IN');
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
   const byId = id => PRODUCTS.find(p => p.id === id);
   const parseKey = key => {
     const [idStr, vStr] = String(key).split(':');
@@ -167,8 +173,8 @@
   };
 
   /* ---------- State ---------- */
-  let cart   = load('aara_cart', {});     // { id: qty }
-  let favs   = load('aara_favs', []);     // [id]
+  let cart = load('aara_cart', {});     // { id: qty }
+  let favs = load('aara_favs', []);     // [id]
   let orders = load('aara_orders', []);   // saved customer-side
   let coupon = load('aara_coupon', null); // code string
   let filter = { cat: 'All', q: '', sort: 'default' };
@@ -195,6 +201,8 @@
     if (id === 'cartDrawer') renderCart();
     if (id === 'favDrawer') renderFavs();
     if (id === 'ordersModal') renderOrders();
+    if (id === 'userModal') openUserDashboard();
+    if (id === 'adminModal') openAdminDashboard();
     el.classList.add('open'); overlay.classList.add('show'); document.body.classList.add('lock');
   }
   function closePanels() {
@@ -221,10 +229,10 @@
   /* ---------- Scroll Reveal ---------- */
   const revealObs = 'IntersectionObserver' in window
     ? new IntersectionObserver((entries) => {
-        entries.forEach(en => {
-          if (en.isIntersecting) { en.target.classList.add('in'); revealObs.unobserve(en.target); }
-        });
-      }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' })
+      entries.forEach(en => {
+        if (en.isIntersecting) { en.target.classList.add('in'); revealObs.unobserve(en.target); }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' })
     : null;
   function observeReveals(scope = document) {
     $$('.reveal:not(.in)', scope).forEach((el, idx) => {
@@ -265,8 +273,8 @@
       return `
       <article class="card${immediate ? '' : ' reveal'}" data-id="${p.id}">
         <div class="media">
-          <img class="m1" src="${p.imgs[0]}" data-fb="${fb(p,1)}" alt="${esc(p.name)} – view 1" loading="lazy">
-          <img class="m2" src="${p.imgs[1]}" data-fb="${fb(p,2)}" alt="${esc(p.name)} – view 2" loading="lazy">
+          <img class="m1" src="${p.imgs[0]}" data-fb="${fb(p, 1)}" alt="${esc(p.name)} – view 1" loading="lazy">
+          <img class="m2" src="${p.imgs[1]}" data-fb="${fb(p, 2)}" alt="${esc(p.name)} – view 2" loading="lazy">
           ${p.badge ? `<span class="tag">${esc(p.badge)}</span>` : ''}
           <button type="button" class="fav-btn${favs.includes(p.id) ? ' active' : ''}" data-fav="${p.id}" aria-label="Add to wishlist"><svg class="i"><use href="#i-heart"/></svg></button>
           <div class="dots"><button type="button" class="on" data-slide="0" aria-label="Image 1"></button><button type="button" data-slide="1" aria-label="Image 2"></button></div>
@@ -423,13 +431,15 @@
     if (!favs.length) {
       box.innerHTML = `<div class="empty-box"><svg class="i"><use href="#i-heart"/></svg><p>Your wishlist is empty.</p></div>`; return;
     }
-    box.innerHTML = favs.map(id => { const p = byId(id); if (!p) return '';
+    box.innerHTML = favs.map(id => {
+      const p = byId(id); if (!p) return '';
       return `<div class="line">
-        <img src="${p.imgs[0]}" data-fb="${fb(p,1)}" alt="${esc(p.name)}">
+        <img src="${p.imgs[0]}" data-fb="${fb(p, 1)}" alt="${esc(p.name)}">
         <div><h4>${esc(p.name)}</h4><div class="lp">${money(p.price)}</div>
           <button type="button" class="go" data-fav-add="${p.id}">Move to cart</button></div>
         <button type="button" class="rm" data-fav-rm="${p.id}" aria-label="Remove"><svg class="i"><use href="#i-trash"/></svg></button>
-      </div>`; }).join('');
+      </div>`;
+    }).join('');
   }
   $('#favItems').addEventListener('click', e => {
     const a = e.target.closest('[data-fav-add]'), r = e.target.closest('[data-fav-rm]');
@@ -474,7 +484,7 @@
     }
     box.innerHTML = t.items.map(({ key, p, displayName, price, q }) => `
       <div class="line">
-        <img src="${p.imgs[0]}" data-fb="${fb(p,1)}" alt="${esc(displayName)}">
+        <img src="${p.imgs[0]}" data-fb="${fb(p, 1)}" alt="${esc(displayName)}">
         <div>
           <h4>${esc(displayName)}</h4>
           <div class="lp">${money(price)}</div>
@@ -506,7 +516,7 @@
     const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]'), rm = e.target.closest('[data-rm]');
     if (inc) { const k = inc.dataset.inc; cart[k] = Math.min((parseInt(cart[k], 10) || 0) + 1, 20); saveCart(); }
     if (dec) { const k = dec.dataset.dec; cart[k] = (parseInt(cart[k], 10) || 1) - 1; if (cart[k] <= 0) delete cart[k]; saveCart(); }
-    if (rm)  { delete cart[rm.dataset.rm]; saveCart(); toast('Item removed'); }
+    if (rm) { delete cart[rm.dataset.rm]; saveCart(); toast('Item removed'); }
   });
 
   $('#applyCoupon').addEventListener('click', () => {
@@ -553,8 +563,16 @@
     if (!calc().items.length) return;
     $('#coTotal').textContent = money(calc().total);
     $('#formErr').textContent = '';
+    const u = currentUser;
     const last = orders[0];
-    if (last && !form.name.value) {
+    if (u && !form.name.value) {
+      form.name.value = u.name || '';
+      form.phone.value = u.phone || '';
+      if (u.email) form.email.value = u.email;
+      form.address.value = u.address || '';
+      if (u.city) form.city.value = u.city;
+      form.pincode.value = u.pincode || '';
+    } else if (last && !form.name.value) {
       form.name.value = last.customer.name || '';
       form.phone.value = last.customer.phone || '';
       if (last.customer.email) form.email.value = last.customer.email;
@@ -617,14 +635,17 @@
       id: newOrderId(),
       date: new Date().toISOString(),
       status: 'Order Placed',
-      customer: { name: f.name.trim(), phone: f.phone.trim(), email: (f.email || '').trim(), address: f.address.trim(),
-                  city: f.city.trim(), pincode: f.pincode.trim(), date: f.date || '', note: (f.note || '').trim() },
+      customer: {
+        name: f.name.trim(), phone: f.phone.trim(), email: (f.email || '').trim(), address: f.address.trim(),
+        city: f.city.trim(), pincode: f.pincode.trim(), date: f.date || '', note: (f.note || '').trim()
+      },
       items: t.items.map(({ p, displayName, price, q }) => ({ id: p.id, name: displayName, price, qty: q, img: p.imgs[0] })),
       sub: t.sub, disc: t.disc, coupon: t.disc ? coupon : '', ship: t.ship, total: t.total,
       payment: f.payment
     };
 
     orders.unshift(order); save('aara_orders', orders);     // saved on customer side
+    submitOrderToBackend(order);                            // save to Cloudflare D1 / local DB
     const link = waLink(order);
     window.open(link, '_blank', 'noopener');                // send details to office WhatsApp
 
@@ -673,7 +694,872 @@
   }, { passive: true });
   toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
 
+  /* ---------- Full-Stack API + Local Fallback ---------- */
+  let userToken = load('aara_user_token', '');
+  let currentUser = load('aara_user_profile', null);
+  let adminToken = load('aara_admin_token', '');
+  let useLocalDb = false;
+
+  const DEFAULT_GIFT_CARDS = [
+    { id: 1, title: 'Free Pipe Cleaner Rose', description: 'Handcrafted single pipe cleaner rose with gift wrap – unlocked every 3 orders (T&C apply).', img: 'media/products/p3_1.png' },
+    { id: 2, title: 'Mini Polaroid Set (4 pcs)', description: '4 custom glossy Polaroid prints of your favourite memories.', img: 'media/products/p13_1.png' },
+    { id: 3, title: 'Cute Pipe Cleaner Butterfly', description: 'Handmade pastel butterfly topper for your next bouquet or gift.', img: 'media/products/p9_1.png' },
+    { id: 4, title: 'Surprise Keychain Gift', description: 'Aesthetic handmade keychain added free to your next order.', img: 'media/products/p39_1.png' }
+  ];
+
+  function getLocalDb() {
+    return {
+      products: load('aara_db_products', DEFAULT_PRODUCTS.map((p, i) => ({ ...p, sort_order: i + 1, is_active: true }))),
+      users: load('aara_db_users', []),
+      orders: load('aara_db_orders', []),
+      giftCards: load('aara_db_giftcards', DEFAULT_GIFT_CARDS),
+      userGifts: load('aara_db_usergifts', []),
+      resetRequests: load('aara_db_resets', [])
+    };
+  }
+  function saveLocalDb(db) {
+    save('aara_db_products', db.products);
+    save('aara_db_users', db.users);
+    save('aara_db_orders', db.orders);
+    save('aara_db_giftcards', db.giftCards);
+    save('aara_db_usergifts', db.userGifts);
+    save('aara_db_resets', db.resetRequests);
+  }
+
+  async function api(path, method = 'GET', body = null, token = '') {
+    if (location.protocol === 'file:') throw new Error('LOCAL_MODE');
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch('/api' + path, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) throw new Error('LOCAL_MODE');
+    const data = await res.json();
+    if (!res.ok) {
+      if (res.status === 503 || res.status === 404) throw new Error('LOCAL_MODE');
+      throw new Error(data.error || 'Request failed');
+    }
+    return data;
+  }
+
+  async function syncProductsFromServer() {
+    try {
+      const res = await api('/products');
+      if (res.products && res.products.length) {
+        PRODUCTS = res.products;
+        renderProducts(true);
+      }
+    } catch {
+      useLocalDb = true;
+      const db = getLocalDb();
+      PRODUCTS = db.products.filter(p => p.is_active !== false).sort((a, b) => (a.sort_order || a.id) - (b.sort_order || b.id));
+      renderProducts(true);
+    }
+  }
+
+  async function submitOrderToBackend(order) {
+    try {
+      await api('/orders', 'POST', order);
+    } catch {
+      const db = getLocalDb();
+      db.orders.unshift({ ...order, user_phone: order.customer.phone, customer_name: order.customer.name, created_at: order.date });
+      let u = db.users.find(x => x.phone === order.customer.phone);
+      if (u) {
+        u.order_count = (u.order_count || 0) + 1;
+        if (!u.address) u.address = order.customer.address;
+        if (!u.pincode) u.pincode = order.customer.pincode;
+      } else {
+        db.users.push({
+          id: Date.now(), phone: order.customer.phone, name: order.customer.name,
+          email: order.customer.email || '', pin: '', registered: false,
+          birthday: '', wedding_date: '', address: order.customer.address,
+          city: order.customer.city, pincode: order.customer.pincode, order_count: 1
+        });
+      }
+      saveLocalDb(db);
+    }
+  }
+
+  /* ---------- User Auth & Dashboard ---------- */
+  $$('[data-auth-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.authTab;
+      $$('[data-auth-tab]').forEach(b => b.classList.toggle('active', b === btn));
+      $('#loginForm').hidden = tab !== 'login';
+      $('#registerForm').hidden = tab !== 'register';
+      $('#forgotForm').hidden = tab !== 'forgot';
+    });
+  });
+
+  $$('[data-udash-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.udashTab;
+      $$('[data-udash-tab]').forEach(b => b.classList.toggle('active', b === btn));
+      $('#uOrdersTab').hidden = tab !== 'orders';
+      $('#uProfileForm').hidden = tab !== 'profile';
+    });
+  });
+
+  ['#loginForm input[name="phone"]', '#registerForm input[name="phone"]', '#forgotForm input[name="phone"]',
+    '#loginForm input[name="pin"]', '#registerForm input[name="pin"]', '#uProfileForm input[name="pincode"]'].forEach(sel => {
+      const el = $(sel);
+      if (el) el.addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+    });
+
+  function openUserDashboard() {
+    const loggedIn = !!(userToken && currentUser);
+    $('#userAuthView').hidden = loggedIn;
+    $('#userDashView').hidden = !loggedIn;
+    $('#userModalTitle').textContent = loggedIn ? 'My Account & Gifts' : 'Customer Login / Register';
+    if (loggedIn) loadUserDashboardData();
+  }
+
+  async function loadUserDashboardData() {
+    let data = null;
+    try {
+      data = await api('/user/me', 'GET', null, userToken);
+    } catch {
+      const db = getLocalDb();
+      const u = db.users.find(x => x.phone === currentUser?.phone) || currentUser;
+      const uOrders = db.orders.filter(o => (o.user_phone || o.customer?.phone) === u.phone);
+      const uGifts = db.userGifts.filter(g => g.user_phone === u.phone);
+      data = { user: u, orders: uOrders, gifts: uGifts };
+    }
+    if (!data?.user) return;
+    currentUser = data.user;
+    save('aara_user_profile', currentUser);
+
+    $('#uDashName').textContent = currentUser.name || 'Valued Customer';
+    $('#uDashPhone').textContent = `+91 ${currentUser.phone}`;
+
+    const count = Number(currentUser.order_count || data.orders.length || 0);
+    const mod = count % 3;
+    const progress = count > 0 && mod === 0 ? 100 : Math.round((mod / 3) * 100);
+    const left = mod === 0 ? 3 : 3 - mod;
+    $('#uOrderCountBadge').textContent = `${count} Order${count === 1 ? '' : 's'}`;
+    $('#uLoyaltyFill').style.width = `${progress}%`;
+    $('#uLoyaltyText').textContent = count >= 3 && mod === 0
+      ? '🎉 You just reached a 3-order milestone! Our team will assign your Unique Gift shortly (T&C apply).'
+      : `Place ${left} more order${left === 1 ? '' : 's'} to unlock your next Unique Gift! (Every 3 orders • T&C apply)`;
+
+    const gBox = $('#uGiftsList');
+    gBox.innerHTML = data.gifts.length
+      ? data.gifts.map(g => {
+        const code = g.voucher_code || `AARA-GIFT-${String(g.id).slice(-4)}`;
+        const waClaim = `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(`Hi ${CFG.brand}, I scratched & unlocked my loyalty gift!\nGift: *${g.gift_title}*\nVoucher Code: *${code}*\nPhone: ${currentUser.phone}`)}`;
+        return `<div class="scratch-card" data-gift-id="${g.id}">
+            <div class="scratch-box">
+              <b>🎁 ${esc(g.gift_title)}</b>
+              <span class="voucher-code">${esc(code)}</span>
+              <small class="muted">${esc(g.gift_note || 'Every 3 Orders Loyalty Gift • T&C Apply')}</small>
+              ${g.is_scratched ? '' : `<canvas class="scratch-canvas" data-scratch="${g.id}"></canvas>`}
+            </div>
+            <div class="scratch-foot">
+              ${g.is_scratched ? '<span class="pill-eligible">Revealed ✓</span>' : `<button type="button" class="btn btn-ghost sm" data-reveal-gift="${g.id}">Tap to Reveal</button>`}
+              <a class="btn btn-whatsapp sm" href="${waClaim}" target="_blank" rel="noopener">Claim on WhatsApp</a>
+            </div>
+          </div>`;
+      }).join('')
+      : '';
+    initScratchCards();
+
+    const oBox = $('#uOrdersTab');
+    oBox.innerHTML = data.orders.length
+      ? data.orders.map(o => {
+        const items = o.items || [];
+        const dt = o.created_at || o.date;
+        return `<div class="order">
+            <div class="o-top">
+              <div><b>${esc(o.id)}</b><small>${new Date(dt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</small></div>
+              <span class="status">${esc(o.status)}</span>
+            </div>
+            <ul class="o-items">${items.map(i => `<li><span>${esc(i.name)} × ${i.qty}</span><span>${money(i.price * i.qty)}</span></li>`).join('')}</ul>
+            <div class="o-total"><span>Total</span><span>${money(o.total)}</span></div>
+            <button type="button" class="btn btn-ghost sm block" data-view-invoice="${esc(o.id)}">View Invoice</button>
+          </div>`;
+      }).join('')
+      : `<div class="empty-box"><svg class="i"><use href="#i-package"/></svg><p>No orders yet.</p></div>`;
+
+    const pf = $('#uProfileForm');
+    pf.name.value = currentUser.name || '';
+    pf.email.value = currentUser.email || '';
+    pf.birthday.value = currentUser.birthday || '';
+    pf.wedding_date.value = currentUser.wedding_date || '';
+    pf.address.value = currentUser.address || '';
+    pf.city.value = currentUser.city || 'Chennai';
+    pf.pincode.value = currentUser.pincode || '';
+  }
+
+  $('#loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target).entries());
+    const errEl = $('#loginErr'); errEl.textContent = '';
+    try {
+      let res;
+      try {
+        res = await api('/auth/login', 'POST', f);
+      } catch (ex) {
+        if (ex.message !== 'LOCAL_MODE') throw ex;
+        const db = getLocalDb();
+        const u = db.users.find(x => x.phone === f.phone && x.registered);
+        if (!u) throw new Error('Account not found. Please register first.');
+        if (u.pin !== f.pin) throw new Error('Incorrect PIN. Contact admin on WhatsApp or use Email reset.');
+        res = { token: 'local-' + u.phone, user: u };
+      }
+      userToken = res.token; currentUser = res.user;
+      save('aara_user_token', userToken); save('aara_user_profile', currentUser);
+      toast('Welcome back!');
+      openUserDashboard();
+    } catch (ex) {
+      errEl.textContent = ex.message;
+    }
+  });
+
+  $('#registerForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target).entries());
+    const errEl = $('#regErr'); errEl.textContent = '';
+    if (!/^[6-9]\d{9}$/.test(f.phone)) { errEl.textContent = 'Enter a valid 10-digit mobile number.'; return; }
+    if (!/^\d{4,6}$/.test(f.pin)) { errEl.textContent = 'PIN must be 4 to 6 digits.'; return; }
+    try {
+      let res;
+      try {
+        res = await api('/auth/register', 'POST', f);
+      } catch (ex) {
+        if (ex.message !== 'LOCAL_MODE') throw ex;
+        const db = getLocalDb();
+        let u = db.users.find(x => x.phone === f.phone);
+        if (u && u.registered) throw new Error('Phone already registered. Please login.');
+        if (u) {
+          Object.assign(u, { name: f.name.trim(), email: f.email.trim(), pin: f.pin, birthday: f.birthday, wedding_date: f.wedding_date, registered: true });
+        } else {
+          u = { id: Date.now(), phone: f.phone, name: f.name.trim(), email: f.email.trim(), pin: f.pin, birthday: f.birthday || '', wedding_date: f.wedding_date || '', address: '', city: 'Chennai', pincode: '', order_count: 0, registered: true };
+          db.users.push(u);
+        }
+        saveLocalDb(db);
+        res = { token: 'local-' + u.phone, user: u };
+      }
+      userToken = res.token; currentUser = res.user;
+      save('aara_user_token', userToken); save('aara_user_profile', currentUser);
+      toast('Account created!');
+      openUserDashboard();
+    } catch (ex) {
+      errEl.textContent = ex.message;
+    }
+  });
+
+  $('#forgotForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target).entries());
+    const msgEl = $('#forgotMsg'); msgEl.textContent = '';
+    if (!/^[6-9]\d{9}$/.test(f.phone)) { msgEl.textContent = 'Enter a valid 10-digit mobile number.'; return; }
+
+    $('#forgotWaBtn').href = `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(`Hi ${CFG.brand}, please reset my account PIN for mobile number: ${f.phone}`)}`;
+    try {
+      await api('/auth/forgot', 'POST', f);
+    } catch {
+      const db = getLocalDb();
+      db.resetRequests.unshift({ id: Date.now(), user_phone: f.phone, email: f.email || '', status: 'Pending', created_at: new Date().toISOString() });
+      saveLocalDb(db);
+    }
+
+    const ejs = CFG.emailjs;
+    if (window.emailjs && ejs.serviceId && !ejs.serviceId.startsWith('YOUR_')) {
+      try {
+        await window.emailjs.send(ejs.serviceId, ejs.templateId, {
+          user_phone: f.phone,
+          user_email: f.email || 'Not provided',
+          brand_name: CFG.brand,
+          support_whatsapp: '+91 94888 37140'
+        }, ejs.publicKey);
+        msgEl.style.color = 'var(--success)';
+        msgEl.textContent = 'Reset request sent via EmailJS! Admin will update your PIN shortly.';
+        return;
+      } catch {
+        // fall through to WhatsApp instruction
+      }
+    }
+    msgEl.style.color = 'var(--primary)';
+    msgEl.textContent = 'Reset request logged! Tap WhatsApp below for instant PIN reset by Admin.';
+  });
+
+  $('#uProfileForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target).entries());
+    try {
+      await api('/user/profile', 'PUT', f, userToken);
+    } catch {
+      const db = getLocalDb();
+      const u = db.users.find(x => x.phone === currentUser.phone);
+      if (u) Object.assign(u, f);
+      saveLocalDb(db);
+    }
+    Object.assign(currentUser, f);
+    save('aara_user_profile', currentUser);
+    toast('Profile & special dates saved!');
+  });
+
+  $('#userLogoutBtn').addEventListener('click', () => {
+    userToken = ''; currentUser = null;
+    save('aara_user_token', ''); save('aara_user_profile', null);
+    openUserDashboard();
+  });
+
+  /* ---------- Admin Dashboard ---------- */
+  let adminData = { products: [], orders: [], users: [], giftCards: [], userGifts: [], resetRequests: [] };
+
+  $$('[data-admin-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.adminTab;
+      $$('[data-admin-tab]').forEach(b => b.classList.toggle('active', b === btn));
+      $('#adminOrdersTab').hidden = tab !== 'orders';
+      $('#adminProductsTab').hidden = tab !== 'products';
+      $('#adminCustomersTab').hidden = tab !== 'customers';
+      $('#adminGiftsTab').hidden = tab !== 'gifts';
+    });
+  });
+
+  function openAdminDashboard() {
+    const loggedIn = !!adminToken;
+    $('#adminLoginView').hidden = loggedIn;
+    $('#adminDashView').hidden = !loggedIn;
+    $('#adminLogoutBtn').hidden = !loggedIn;
+    if (loggedIn) loadAdminDashboard();
+  }
+
+  $('#adminLoginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target).entries());
+    const errEl = $('#adminLoginErr'); errEl.textContent = '';
+    try {
+      let res;
+      try {
+        res = await api('/admin/login', 'POST', f);
+      } catch (ex) {
+        if (ex.message !== 'LOCAL_MODE') throw ex;
+        if (f.username === 'admin' && f.password === 'Aaragiftz26') {
+          res = { token: 'local-admin-token' };
+        } else {
+          throw new Error('Invalid admin credentials.');
+        }
+      }
+      adminToken = res.token;
+      save('aara_admin_token', adminToken);
+      openAdminDashboard();
+    } catch (ex) {
+      errEl.textContent = ex.message;
+    }
+  });
+
+  $('#adminLogoutBtn').addEventListener('click', () => {
+    adminToken = ''; save('aara_admin_token', '');
+    openAdminDashboard();
+  });
+
+  async function loadAdminDashboard() {
+    try {
+      adminData = await api('/admin/dashboard', 'GET', null, adminToken);
+    } catch {
+      adminData = getLocalDb();
+    }
+    renderAdminStats();
+    renderAdminOrders();
+    renderAdminProducts();
+    renderAdminCustomers();
+    renderAdminGifts();
+  }
+
+  function renderAdminStats() {
+    const rev = adminData.orders.reduce((s, o) => s + (o.status !== 'Cancelled' ? Number(o.total || 0) : 0), 0);
+    const eligible = adminData.users.filter(u => {
+      const sent = adminData.userGifts.filter(g => g.user_phone === u.phone).length;
+      return Math.floor((u.order_count || 0) / 3) > sent;
+    }).length;
+    $('#adminStats').innerHTML = `
+      <div class="stat-box"><span>Total Orders</span><b>${adminData.orders.length}</b></div>
+      <div class="stat-box"><span>Revenue</span><b>${money(rev)}</b></div>
+      <div class="stat-box"><span>Customers</span><b>${adminData.users.length}</b></div>
+      <div class="stat-box"><span>Gift Eligible (3+)</span><b>${eligible}</b></div>`;
+  }
+
+  function renderAdminOrders() {
+    const statusFilter = $('#adminOrderFilter').value;
+    const list = adminData.orders.filter(o => statusFilter === 'All' || o.status === statusFilter);
+    const statuses = ['Order Placed', 'Confirmed', 'Packed', 'Delivered', 'Cancelled'];
+    $('#adminOrdersList').innerHTML = list.length
+      ? list.map(o => {
+        const phone = o.user_phone || o.customer?.phone || '';
+        const name = o.customer_name || o.customer?.name || '';
+        const items = o.items || [];
+        const wa = `https://wa.me/91${phone}?text=${encodeURIComponent(`Hi ${name}, update on your ${CFG.brand} Order *${o.id}*: Status is now *${o.status}*.`)}`;
+        return `<div class="admin-card">
+            <div class="admin-row">
+              <div>
+                <b>${esc(o.id)}</b> • <span>${esc(name)}</span> (<a href="tel:+91${esc(phone)}">+91 ${esc(phone)}</a>)
+                <div class="small muted">${items.map(i => `${esc(i.name)} × ${i.qty}`).join(', ')}</div>
+                <div class="small muted">📍 ${esc(o.address || o.customer?.address || '')}, ${esc(o.city || o.customer?.city || '')} – ${esc(o.pincode || o.customer?.pincode || '')}</div>
+                ${o.note || o.customer?.note ? `<div class="small">📝 ${esc(o.note || o.customer?.note)}</div>` : ''}
+              </div>
+              <b>${money(o.total)}</b>
+            </div>
+            <div class="admin-actions">
+              <select data-order-status="${esc(o.id)}">
+                ${statuses.map(s => `<option value="${s}"${o.status === s ? ' selected' : ''}>${s}</option>`).join('')}
+              </select>
+              <button type="button" class="btn btn-ghost sm" data-view-invoice="${esc(o.id)}">Invoice</button>
+              <a class="btn btn-whatsapp sm" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>
+            </div>
+          </div>`;
+      }).join('')
+      : '<p class="muted">No orders found.</p>';
+  }
+  $('#adminOrderFilter').addEventListener('change', renderAdminOrders);
+  $('#adminRefreshBtn').addEventListener('click', loadAdminDashboard);
+  $('#adminOrdersList').addEventListener('change', async e => {
+    const sel = e.target.closest('[data-order-status]');
+    if (!sel) return;
+    const id = sel.dataset.orderStatus, status = sel.value;
+    try {
+      await api(`/admin/orders/${id}`, 'PUT', { status }, adminToken);
+    } catch {
+      const db = getLocalDb();
+      const o = db.orders.find(x => x.id === id);
+      if (o) o.status = status;
+      saveLocalDb(db);
+    }
+    toast(`Order ${id} → ${status}`);
+    loadAdminDashboard();
+  });
+
+  function renderAdminProducts() {
+    const list = adminData.products;
+    $('#adminProductsList').innerHTML = list.map((p, idx) => `
+      <div class="admin-card">
+        <div class="admin-row">
+          <div>
+            <b>#${idx + 1} ${esc(p.name)}</b> <span class="small muted">(${esc(p.cat)})</span>
+            <div class="small muted">Offer: <b>${money(p.price)}</b> • MRP: <s>${money(p.mrp)}</s> • Size: ${esc(p.size)} ${p.is_active === false ? '• <b>Hidden</b>' : ''}</div>
+          </div>
+          <div class="admin-actions">
+            <button type="button" class="btn btn-ghost sm" data-move-prod="${p.id}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="btn btn-ghost sm" data-move-prod="${p.id}" data-dir="1" ${idx === list.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" class="btn btn-primary sm" data-edit-prod="${p.id}">Edit</button>
+            <button type="button" class="btn btn-ghost sm" data-del-prod="${p.id}">Delete</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  $('#toggleNewProdBtn').addEventListener('click', () => {
+    const f = $('#newProdForm');
+    f.reset(); f.id.value = ''; f.is_active.value = '1';
+    f.hidden = !f.hidden;
+  });
+  $('#cancelProdEdit').addEventListener('click', () => { $('#newProdForm').hidden = true; });
+  $('#seedDbBtn').addEventListener('click', async () => {
+    try {
+      const res = await api('/admin/seed-products', 'POST', { products: DEFAULT_PRODUCTS }, adminToken);
+      toast(res.seeded ? `Synced ${res.seeded} products to DB!` : (res.message || 'Already synced'));
+      await syncProductsFromServer();
+      loadAdminDashboard();
+    } catch {
+      toast('Using local catalog (D1 not bound yet).');
+    }
+  });
+
+  $('#adminProductsList').addEventListener('click', async e => {
+    const mv = e.target.closest('[data-move-prod]');
+    if (mv) {
+      const id = +mv.dataset.moveProd, dir = +mv.dataset.dir;
+      const idx = adminData.products.findIndex(p => p.id === id);
+      const swap = idx + dir;
+      if (idx < 0 || swap < 0 || swap >= adminData.products.length) return;
+      [adminData.products[idx], adminData.products[swap]] = [adminData.products[swap], adminData.products[idx]];
+      const ids = adminData.products.map(p => p.id);
+      try {
+        await api('/admin/products/reorder', 'POST', { ids }, adminToken);
+      } catch {
+        const db = getLocalDb();
+        db.products = adminData.products.map((p, i) => ({ ...p, sort_order: i + 1 }));
+        saveLocalDb(db);
+      }
+      toast('Product order updated');
+      await syncProductsFromServer();
+      renderAdminProducts();
+      return;
+    }
+    const ed = e.target.closest('[data-edit-prod]');
+    if (ed) {
+      const p = adminData.products.find(x => x.id === +ed.dataset.editProd);
+      if (!p) return;
+      const f = $('#newProdForm');
+      f.hidden = false;
+      f.id.value = p.id;
+      f.name.value = p.name;
+      f.cat.value = p.cat;
+      f.size.value = p.size || 'Standard';
+      f.price.value = p.price;
+      f.mrp.value = p.mrp;
+      f.badge.value = p.badge || '';
+      f.is_active.value = p.is_active === false ? '0' : '1';
+      f.desc.value = p.desc || '';
+      f.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+    const del = e.target.closest('[data-del-prod]');
+    if (del) {
+      const id = +del.dataset.delProd;
+      if (!confirm('Delete this product?')) return;
+      try {
+        await api(`/admin/products/${id}`, 'DELETE', null, adminToken);
+      } catch {
+        const db = getLocalDb();
+        db.products = db.products.filter(x => x.id !== id);
+        saveLocalDb(db);
+      }
+      toast('Product deleted');
+      await syncProductsFromServer();
+      loadAdminDashboard();
+    }
+  });
+
+  $('#newProdForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target).entries());
+    const payload = {
+      name: f.name.trim(), cat: f.cat.trim(), size: f.size.trim(),
+      price: Number(f.price), mrp: Number(f.mrp), badge: f.badge.trim(),
+      desc: f.desc.trim(), is_active: f.is_active === '1'
+    };
+    try {
+      if (f.id) await api(`/admin/products/${f.id}`, 'PUT', payload, adminToken);
+      else await api('/admin/products', 'POST', payload, adminToken);
+    } catch {
+      const db = getLocalDb();
+      if (f.id) {
+        const p = db.products.find(x => x.id === +f.id);
+        if (p) Object.assign(p, payload);
+      } else {
+        const nextId = Math.max(0, ...db.products.map(x => x.id)) + 1;
+        db.products.push({ id: nextId, sort_order: db.products.length + 1, ...payload, imgs: ['media/logo.jpeg', 'media/logo.jpeg'] });
+      }
+      saveLocalDb(db);
+    }
+    toast('Product saved!');
+    e.target.hidden = true;
+    await syncProductsFromServer();
+    loadAdminDashboard();
+  });
+
+  function renderAdminCustomers() {
+    const reqBox = $('#adminResetReqs');
+    const pending = adminData.resetRequests.filter(r => r.status === 'Pending');
+    reqBox.innerHTML = pending.length
+      ? `<div class="admin-card"><h4>Pending PIN Reset Requests</h4>${pending.map(r =>
+        `<div class="small">📱 <b>${esc(r.user_phone)}</b> • ${esc(r.email || 'No email')}</div>`
+      ).join('')}</div>`
+      : '';
+
+    $('#adminCustomersList').innerHTML = adminData.users.length
+      ? adminData.users.map(u => {
+        const sentCount = adminData.userGifts.filter(g => g.user_phone === u.phone).length;
+        const unlocked = Math.floor((u.order_count || 0) / 3);
+        const isElig = unlocked > sentCount;
+        return `<div class="admin-card">
+            <div class="admin-row">
+              <div>
+                <b>${esc(u.name || 'Guest')}</b> • <a href="tel:+91${esc(u.phone)}">+91 ${esc(u.phone)}</a>
+                <div class="small muted">Orders: <b>${u.order_count || 0}</b> • Gifts Sent: <b>${sentCount}</b> ${isElig ? '<span class="pill-eligible">🎁 Gift Eligible!</span>' : ''}</div>
+                <div class="small muted">🎂 Birthday: ${esc(u.birthday || '—')} • 💍 Wedding: ${esc(u.wedding_date || '—')}</div>
+              </div>
+            </div>
+            <div class="admin-actions">
+              <input type="date" class="admin-inline-input" value="${esc(u.birthday || '')}" data-u-bday="${esc(u.phone)}" title="Birthday">
+              <input type="date" class="admin-inline-input" value="${esc(u.wedding_date || '')}" data-u-wed="${esc(u.phone)}" title="Wedding Date">
+              <button type="button" class="btn btn-ghost sm" data-save-dates="${esc(u.phone)}">Save Dates</button>
+              <input type="text" inputmode="numeric" maxlength="6" class="admin-inline-input" placeholder="New 4-6 PIN" data-pin-val="${esc(u.phone)}">
+              <button type="button" class="btn btn-primary sm" data-reset-pin="${esc(u.phone)}">Reset PIN</button>
+            </div>
+          </div>`;
+      }).join('')
+      : '<p class="muted">No customers recorded yet.</p>';
+  }
+
+  $('#adminCustomersList').addEventListener('click', async e => {
+    const saveDatesBtn = e.target.closest('[data-save-dates]');
+    if (saveDatesBtn) {
+      const phone = saveDatesBtn.dataset.saveDates;
+      const birthday = $(`[data-u-bday="${phone}"]`).value;
+      const wedding_date = $(`[data-u-wed="${phone}"]`).value;
+      const u = adminData.users.find(x => x.phone === phone) || {};
+      try {
+        await api(`/admin/users/${phone}`, 'PUT', { ...u, birthday, wedding_date }, adminToken);
+      } catch {
+        const db = getLocalDb();
+        const lu = db.users.find(x => x.phone === phone);
+        if (lu) { lu.birthday = birthday; lu.wedding_date = wedding_date; saveLocalDb(db); }
+      }
+      toast('Dates updated!');
+      loadAdminDashboard();
+      return;
+    }
+
+    const resetBtn = e.target.closest('[data-reset-pin]');
+    if (resetBtn) {
+      const phone = resetBtn.dataset.resetPin;
+      const pin = $(`[data-pin-val="${phone}"]`).value.trim();
+      if (!/^\d{4,6}$/.test(pin)) { toast('Enter a 4 to 6 digit PIN'); return; }
+      try {
+        await api(`/admin/users/${phone}/reset-pin`, 'POST', { pin }, adminToken);
+      } catch {
+        const db = getLocalDb();
+        const lu = db.users.find(x => x.phone === phone);
+        if (lu) { lu.pin = pin; lu.registered = true; }
+        db.resetRequests.forEach(r => { if (r.user_phone === phone) r.status = 'Resolved'; });
+        saveLocalDb(db);
+      }
+      toast(`PIN reset for ${phone}`);
+      loadAdminDashboard();
+    }
+  });
+
+  function renderAdminGifts() {
+    const uSel = $('#giftUserSelect');
+    uSel.innerHTML = adminData.users.length
+      ? adminData.users.map(u => {
+        const sent = adminData.userGifts.filter(g => g.user_phone === u.phone).length;
+        const elig = Math.floor((u.order_count || 0) / 3) > sent;
+        return `<option value="${esc(u.phone)}">${esc(u.name || 'Customer')} (${esc(u.phone)}) – ${u.order_count || 0} orders${elig ? ' ★ ELIGIBLE' : ''}</option>`;
+      }).join('')
+      : '<option value="">No customers yet</option>';
+
+    const cSel = $('#giftCardSelect');
+    cSel.innerHTML = adminData.giftCards.map(g =>
+      `<option value="${g.id}" data-title="${esc(g.title)}">${esc(g.title)}</option>`
+    ).join('');
+
+    $('#adminGiftHistory').innerHTML = adminData.userGifts.length
+      ? adminData.userGifts.map(g => `<div class="admin-card">
+          <div class="admin-row">
+            <div><b>🎁 ${esc(g.gift_title)}</b> → <span>+91 ${esc(g.user_phone)}</span></div>
+            <span class="${g.is_scratched ? 'pill-eligible' : 'pill-warn'}">${g.is_scratched ? 'Scratched ✓' : 'Unscratched'}</span>
+          </div>
+          <div class="small muted">Voucher: <b>${esc(g.voucher_code || 'AARA-GIFT')}</b> • ${esc(g.gift_note)}</div>
+        </div>`).join('')
+      : '<p class="muted">No gifts sent yet.</p>';
+  }
+
+  $('#newGiftCardForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target).entries());
+    try {
+      await api('/admin/gift-cards', 'POST', f, adminToken);
+    } catch {
+      const db = getLocalDb();
+      db.giftCards.unshift({ id: Date.now(), title: f.title.trim(), description: f.description.trim(), img: f.img.trim() });
+      saveLocalDb(db);
+    }
+    toast('Default gift card created!');
+    e.target.reset();
+    loadAdminDashboard();
+  });
+
+  $('#sendGiftForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target).entries());
+    if (!f.user_phone) { toast('Select a customer'); return; }
+    const card = adminData.giftCards.find(c => String(c.id) === String(f.gift_card_id));
+    const u = adminData.users.find(x => x.phone === f.user_phone);
+    const voucherCode = `AARA-GIFT-${Math.floor(1000 + Math.random() * 9000)}`;
+    const payload = {
+      user_phone: f.user_phone,
+      gift_card_id: card?.id || null,
+      gift_title: card?.title || 'Unique Loyalty Gift',
+      gift_note: f.gift_note,
+      voucher_code: voucherCode,
+      milestone_order: Math.max(3, u?.order_count || 3)
+    };
+    try {
+      await api('/admin/send-gift', 'POST', payload, adminToken);
+    } catch {
+      const db = getLocalDb();
+      db.userGifts.unshift({ id: Date.now(), ...payload, is_scratched: 0, status: 'Sent', created_at: new Date().toISOString() });
+      saveLocalDb(db);
+    }
+    toast(`Gift sent to ${f.user_phone}!`);
+    const waUrl = `https://wa.me/91${f.user_phone}?text=${encodeURIComponent(`🎉 Hi ${u?.name || 'there'}! You've unlocked a *Scratch & Win Gift Card* from *${CFG.brand}*!\n\nOpen *My Account* on our website to scratch & reveal your gift voucher! (T&C apply)`)}`;
+    window.open(waUrl, '_blank', 'noopener');
+    loadAdminDashboard();
+  });
+
+  /* ---------- Scratch Card Engine ---------- */
+  async function markGiftScratched(giftId) {
+    try {
+      await api('/user/scratch-gift', 'POST', { id: giftId }, userToken);
+    } catch {
+      const db = getLocalDb();
+      const g = db.userGifts.find(x => String(x.id) === String(giftId));
+      if (g) { g.is_scratched = 1; g.status = 'Scratched'; saveLocalDb(db); }
+    }
+  }
+
+  function revealScratchCanvas(canvas, giftId) {
+    if (canvas.classList.contains('done')) return;
+    canvas.classList.add('done');
+    const card = canvas.closest('.scratch-card');
+    const btn = card?.querySelector('[data-reveal-gift]');
+    if (btn) btn.outerHTML = '<span class="pill-eligible">Revealed ✓</span>';
+    markGiftScratched(giftId);
+    toast('🎉 Gift voucher revealed!');
+  }
+
+  function initScratchCards() {
+    $$('.scratch-canvas').forEach(canvas => {
+      const box = canvas.parentElement;
+      const w = Math.max(box.offsetWidth, 240);
+      const h = Math.max(box.offsetHeight, 120);
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#D4B475');
+      grad.addColorStop(0.5, '#B99655');
+      grad.addColorStop(1, '#8B364F');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = '#FFFDF9';
+      ctx.font = 'bold 14px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🎁 SCRATCH HERE TO REVEAL', w / 2, h / 2 - 4);
+      ctx.font = '11px Poppins, sans-serif';
+      ctx.fillText('Your 3-Order Loyalty Gift Voucher', w / 2, h / 2 + 16);
+
+      let scratching = false;
+      let strokes = 0;
+      const scratchAt = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = (clientX - rect.left) * (canvas.width / rect.width);
+        const y = (clientY - rect.top) * (canvas.height / rect.height);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fill();
+        strokes++;
+        if (strokes > 16) revealScratchCanvas(canvas, canvas.dataset.scratch);
+      };
+
+      canvas.addEventListener('mousedown', e => { scratching = true; scratchAt(e.clientX, e.clientY); });
+      canvas.addEventListener('mousemove', e => { if (scratching) scratchAt(e.clientX, e.clientY); });
+      window.addEventListener('mouseup', () => { scratching = false; });
+      canvas.addEventListener('touchstart', e => { scratching = true; scratchAt(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      canvas.addEventListener('touchmove', e => { if (scratching) scratchAt(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      canvas.addEventListener('touchend', () => { scratching = false; });
+    });
+  }
+
+  $('#uGiftsList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-reveal-gift]');
+    if (!btn) return;
+    const id = btn.dataset.revealGift;
+    const canvas = $(`.scratch-canvas[data-scratch="${id}"]`);
+    if (canvas) revealScratchCanvas(canvas, id);
+  });
+
+  /* ---------- Invoice Viewer & WhatsApp Sender ---------- */
+  function invoiceWaText(o) {
+    const phone = o.user_phone || o.customer?.phone || '';
+    const name = o.customer_name || o.customer?.name || '';
+    const addr = o.address || o.customer?.address || '';
+    const city = o.city || o.customer?.city || '';
+    const pin = o.pincode || o.customer?.pincode || '';
+    const sub = o.subtotal ?? o.sub ?? o.total;
+    const disc = o.discount ?? o.disc ?? 0;
+    const ship = o.shipping ?? o.ship ?? 0;
+    const lines = [
+      `*INVOICE – ${CFG.brand}*`,
+      `Invoice / Order ID: *${o.id}*`,
+      `Date: ${new Date(o.created_at || o.date).toLocaleString('en-IN')}`,
+      `Status: ${o.status}`,
+      '------------------------',
+      `Billed To: *${name}* (+91 ${phone})`,
+      `Address: ${addr}, ${city} - ${pin}`,
+      '------------------------',
+      '*Items:*',
+      ...(o.items || []).map((i, idx) => `${idx + 1}. ${i.name} × ${i.qty} = ${money(i.price * i.qty)}`),
+      '------------------------',
+      `Subtotal: ${money(sub)}`
+    ];
+    if (disc) lines.push(`Discount: -${money(disc)}`);
+    lines.push(`Delivery: ${ship ? money(ship) : 'FREE'}`);
+    lines.push(`*Total Amount: ${money(o.total)}*`);
+    lines.push(`Payment: ${o.payment}`);
+    lines.push('');
+    lines.push(`Thank you for shopping with ${CFG.brand}, Nungambakkam, Chennai!`);
+    return lines.join('\n');
+  }
+
+  function openInvoice(orderId) {
+    const allOrders = [...(adminData.orders || []), ...(orders || []), ...(getLocalDb().orders || [])];
+    const o = allOrders.find(x => x.id === orderId);
+    if (!o) { toast('Order not found'); return; }
+
+    const phone = o.user_phone || o.customer?.phone || '';
+    const name = o.customer_name || o.customer?.name || '';
+    const addr = o.address || o.customer?.address || '';
+    const city = o.city || o.customer?.city || '';
+    const pin = o.pincode || o.customer?.pincode || '';
+    const sub = o.subtotal ?? o.sub ?? o.total;
+    const disc = o.discount ?? o.disc ?? 0;
+    const ship = o.shipping ?? o.ship ?? 0;
+
+    $('#invoiceSheet').innerHTML = `
+      <div class="inv-head">
+        <div class="inv-brand">
+          <img src="media/logo.jpeg" alt="Aara Giftz">
+          <div><b>${CFG.brand}</b><div class="small muted">Nungambakkam, Chennai • +91 94888 37140</div></div>
+        </div>
+        <div>
+          <div><b>#${esc(o.id)}</b></div>
+          <div class="small muted">${new Date(o.created_at || o.date).toLocaleDateString('en-IN', { dateStyle: 'medium' })}</div>
+          <span class="status">${esc(o.status)}</span>
+        </div>
+      </div>
+      <div class="small">
+        <b>Billed To:</b> ${esc(name)} (+91 ${esc(phone)})<br>
+        <b>Address:</b> ${esc(addr)}, ${esc(city)} – ${esc(pin)}<br>
+        <b>Payment:</b> ${esc(o.payment)}
+      </div>
+      <table class="inv-table">
+        <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+        <tbody>
+          ${(o.items || []).map(i => `<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.price * i.qty)}</td></tr>`).join('')}
+        </tbody>
+      </table>
+      <div class="inv-totals">
+        <div><span>Subtotal</span><span>${money(sub)}</span></div>
+        ${disc ? `<div><span>Discount</span><span>-${money(disc)}</span></div>` : ''}
+        <div><span>Delivery</span><span>${ship ? money(ship) : 'FREE'}</span></div>
+        <div class="inv-grand"><span>Final Amount</span><span>${money(o.total)}</span></div>
+      </div>
+      <p class="small muted" style="margin-top:10px">Note: No return or exchange on handcrafted &amp; custom-made gifts. For transit damage, share an unboxing video within 24 hours on WhatsApp.</p>
+    `;
+
+    $('#sendInvoiceWaBtn').href = `https://wa.me/91${phone}?text=${encodeURIComponent(invoiceWaText(o))}`;
+    openPanel('invoiceModal');
+  }
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-view-invoice]');
+    if (btn) openInvoice(btn.dataset.viewInvoice);
+  });
+  $('#printInvoiceBtn').addEventListener('click', () => window.print());
+
   /* ---------- Init ---------- */
   $('#year').textContent = new Date().getFullYear();
   renderProducts(); renderCart(); updateBadges();
+  syncProductsFromServer();
 })();

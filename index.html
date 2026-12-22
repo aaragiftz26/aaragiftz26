@@ -50,6 +50,7 @@
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
   <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
 </svg>
 
 <!-- Announcement -->
@@ -79,6 +80,9 @@
       <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
         <svg class="i icon-moon"><use href="#i-moon"/></svg>
         <svg class="i icon-sun"><use href="#i-sun"/></svg>
+      </button>
+      <button class="icon-btn" data-open="userModal" id="headerUserBtn" aria-label="Account & Dashboard">
+        <svg class="i"><use href="#i-user"/></svg>
       </button>
       <button class="icon-btn" data-open="favDrawer" aria-label="Wishlist">
         <svg class="i"><use href="#i-heart"/></svg><span class="badge" id="favCount">0</span>
@@ -220,7 +224,7 @@
       <p>Premium gifts, packed with love.<br>Nungambakkam, Chennai</p>
     </div>
     <div class="foot-links">
-      <a href="#shop">Shop</a><a href="#about">About</a><a href="#contact">Contact</a><a href="#" data-open="ordersModal">My Orders</a><a href="#" data-open="policyModal">Policy &amp; Terms</a>
+      <a href="#shop">Shop</a><a href="#about">About</a><a href="#contact">Contact</a><a href="#" data-open="userModal">My Account</a><a href="#" data-open="ordersModal">My Orders</a><a href="#" data-open="policyModal">Policy &amp; Terms</a><a href="#" data-open="adminModal">Admin</a>
     </div>
   </div>
   <div class="container copy">© <span id="year"></span> Aara Giftz • aaragiftz26.in • All rights reserved.</div>
@@ -240,8 +244,10 @@
     <a href="#shop" data-close>Shop</a>
     <a href="#about" data-close>About</a>
     <a href="#contact" data-close>Contact</a>
+    <a href="#" data-open="userModal">My Account &amp; Gifts</a>
     <a href="#" data-open="ordersModal">My Orders</a>
     <a href="#" data-open="favDrawer">Wishlist</a>
+    <a href="#" data-open="adminModal">Admin Dashboard</a>
   </nav>
   <div class="drawer-foot">
     <a class="btn btn-primary block" href="tel:+919488837140"><svg class="i"><use href="#i-phone"/></svg> Call +91 94888 37140</a>
@@ -405,6 +411,217 @@
   <button class="btn btn-ghost block" id="clearOrders" hidden>Clear order history on this device</button>
 </section>
 
+<!-- User Account & Loyalty Dashboard Modal -->
+<section class="modal panel dash-modal" id="userModal" role="dialog" aria-modal="true" aria-label="Customer Account & Dashboard">
+  <div class="modal-head">
+    <h3 id="userModalTitle">Customer Account</h3>
+    <button type="button" class="icon-btn" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="dash-body" id="userAuthView">
+    <div class="dash-tabs" role="tablist">
+      <button type="button" class="dash-tab active" data-auth-tab="login">Login</button>
+      <button type="button" class="dash-tab" data-auth-tab="register">Register</button>
+      <button type="button" class="dash-tab" data-auth-tab="forgot">Forgot PIN</button>
+    </div>
+
+    <form id="loginForm" class="form dash-form">
+      <label>Mobile Number *<input name="phone" type="tel" inputmode="numeric" maxlength="10" required placeholder="10-digit mobile number"></label>
+      <label>4–6 Digit PIN *<input name="pin" type="password" inputmode="numeric" minlength="4" maxlength="6" required placeholder="Enter 4 to 6 digit PIN"></label>
+      <p class="form-err" id="loginErr"></p>
+      <button type="submit" class="btn btn-primary block">Login</button>
+    </form>
+
+    <form id="registerForm" class="form dash-form" hidden>
+      <label>Full Name *<input name="name" type="text" required placeholder="Your name"></label>
+      <label>Mobile Number *<input name="phone" type="tel" inputmode="numeric" maxlength="10" required placeholder="10-digit mobile number"></label>
+      <label>Create 4–6 Digit PIN *<input name="pin" type="password" inputmode="numeric" minlength="4" maxlength="6" required placeholder="4 to 6 digits"></label>
+      <label>Email (for PIN reset &amp; updates)<input name="email" type="email" placeholder="you@example.com"></label>
+      <div class="two">
+        <label>Birthday (optional)<input name="birthday" type="date"></label>
+        <label>Wedding Date (optional)<input name="wedding_date" type="date"></label>
+      </div>
+      <p class="form-err" id="regErr"></p>
+      <button type="submit" class="btn btn-primary block">Create Account</button>
+    </form>
+
+    <form id="forgotForm" class="form dash-form" hidden>
+      <p class="muted small">Enter your registered mobile number &amp; email to send a PIN reset request, or contact our WhatsApp directly.</p>
+      <label>Mobile Number *<input name="phone" type="tel" inputmode="numeric" maxlength="10" required placeholder="10-digit mobile number"></label>
+      <label>Registered Email<input name="email" type="email" placeholder="you@example.com"></label>
+      <p class="form-err" id="forgotMsg"></p>
+      <button type="submit" class="btn btn-gold block">Send Reset Request (EmailJS)</button>
+      <a class="btn btn-whatsapp block" id="forgotWaBtn" href="https://wa.me/919488837140?text=Hi%20Aara%20Giftz%2C%20please%20reset%20my%20account%20PIN." target="_blank" rel="noopener"><svg class="i"><use href="#i-whatsapp"/></svg> Contact WhatsApp for PIN Reset</a>
+    </form>
+  </div>
+
+  <div class="dash-body" id="userDashView" hidden>
+    <div class="dash-bar">
+      <div>
+        <b id="uDashName">Customer</b>
+        <small id="uDashPhone" class="muted"></small>
+      </div>
+      <button type="button" class="btn btn-ghost sm" id="userLogoutBtn">Logout</button>
+    </div>
+
+    <div class="loyalty-card">
+      <div class="loy-top">
+        <span>🎁 Every 3 Orders = 1 Unique Gift</span>
+        <b id="uOrderCountBadge">0 Orders</b>
+      </div>
+      <div class="loy-bar"><div class="loy-fill" id="uLoyaltyFill" style="width:0%"></div></div>
+      <p class="small muted" id="uLoyaltyText">Place 3 orders to unlock your first unique gift! T&amp;C apply.</p>
+      <div id="uGiftsList" class="u-gifts"></div>
+    </div>
+
+    <div class="dash-tabs" role="tablist">
+      <button type="button" class="dash-tab active" data-udash-tab="orders">My Orders</button>
+      <button type="button" class="dash-tab" data-udash-tab="profile">Profile &amp; Dates</button>
+    </div>
+
+    <div id="uOrdersTab" class="orders"></div>
+
+    <form id="uProfileForm" class="form dash-form" hidden>
+      <label>Full Name<input name="name" type="text" required></label>
+      <label>Email<input name="email" type="email" placeholder="you@example.com"></label>
+      <div class="two">
+        <label>Birthday<input name="birthday" type="date"></label>
+        <label>Wedding Date<input name="wedding_date" type="date"></label>
+      </div>
+      <label>Saved Address<textarea name="address" rows="2" placeholder="House no, street, area"></textarea></label>
+      <div class="two">
+        <label>City<input name="city" type="text"></label>
+        <label>Pincode<input name="pincode" type="text" inputmode="numeric" maxlength="6"></label>
+      </div>
+      <button type="submit" class="btn btn-primary block">Save Profile &amp; Special Dates</button>
+    </form>
+  </div>
+</section>
+
+<!-- Admin Dashboard Modal -->
+<section class="modal panel pd-modal" id="adminModal" role="dialog" aria-modal="true" aria-label="Admin Dashboard">
+  <div class="modal-head pd-head">
+    <div class="pd-head-title">
+      <span class="eyebrow">Aara Giftz</span>
+      <h3>Admin Dashboard</h3>
+    </div>
+    <div class="admin-head-actions">
+      <button type="button" class="btn btn-ghost sm" id="adminLogoutBtn" hidden>Logout</button>
+      <button type="button" class="icon-btn pd-close" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+  </div>
+
+  <div class="dash-body" id="adminLoginView">
+    <form id="adminLoginForm" class="form admin-login-box">
+      <label>Admin Username *<input name="username" type="text" required autocomplete="username" placeholder="admin"></label>
+      <label>Password *<input name="password" type="password" required autocomplete="current-password" placeholder="Enter password"></label>
+      <p class="form-err" id="adminLoginErr"></p>
+      <button type="submit" class="btn btn-primary block">Login to Admin</button>
+    </form>
+  </div>
+
+  <div class="dash-body" id="adminDashView" hidden>
+    <div class="admin-stats" id="adminStats"></div>
+
+    <div class="dash-tabs admin-tabs" role="tablist">
+      <button type="button" class="dash-tab active" data-admin-tab="orders">Orders</button>
+      <button type="button" class="dash-tab" data-admin-tab="products">Products</button>
+      <button type="button" class="dash-tab" data-admin-tab="customers">Customers &amp; PIN</button>
+      <button type="button" class="dash-tab" data-admin-tab="gifts">Gift Cards (3-Order)</button>
+    </div>
+
+    <!-- Admin Orders -->
+    <div id="adminOrdersTab" class="admin-panel">
+      <div class="admin-toolbar">
+        <select id="adminOrderFilter">
+          <option value="All">All Statuses</option>
+          <option value="Order Placed">Order Placed</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Packed">Packed</option>
+          <option value="Delivered">Delivered</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <button type="button" class="btn btn-ghost sm" id="adminRefreshBtn">Refresh</button>
+      </div>
+      <div id="adminOrdersList" class="admin-list"></div>
+    </div>
+
+    <!-- Admin Products -->
+    <div id="adminProductsTab" class="admin-panel" hidden>
+      <div class="admin-toolbar">
+        <button type="button" class="btn btn-primary sm" id="toggleNewProdBtn">+ Add Product</button>
+        <button type="button" class="btn btn-gold sm" id="seedDbBtn">Sync Catalog to DB</button>
+      </div>
+      <form id="newProdForm" class="form admin-card" hidden>
+        <h4>Add / Edit Product</h4>
+        <input type="hidden" name="id">
+        <label>Product Name *<input name="name" type="text" required placeholder="e.g. Velvet Rose Bouquet"></label>
+        <div class="two">
+          <label>Category *<input name="cat" type="text" required placeholder="Bouquets"></label>
+          <label>Size<input name="size" type="text" value="Standard"></label>
+        </div>
+        <div class="two">
+          <label>Offer Price (₹) *<input name="price" type="number" required min="1"></label>
+          <label>MRP (₹) *<input name="mrp" type="number" required min="1"></label>
+        </div>
+        <div class="two">
+          <label>Badge<input name="badge" type="text" placeholder="Popular / New"></label>
+          <label>Status<select name="is_active"><option value="1">Active</option><option value="0">Hidden</option></select></label>
+        </div>
+        <label>Description<textarea name="desc" rows="2" placeholder="Short product details"></textarea></label>
+        <div class="two">
+          <button type="submit" class="btn btn-primary">Save Product</button>
+          <button type="button" class="btn btn-ghost" id="cancelProdEdit">Cancel</button>
+        </div>
+      </form>
+      <div id="adminProductsList" class="admin-list"></div>
+    </div>
+
+    <!-- Admin Customers & PIN Reset -->
+    <div id="adminCustomersTab" class="admin-panel" hidden>
+      <div id="adminResetReqs" class="admin-list"></div>
+      <div id="adminCustomersList" class="admin-list"></div>
+    </div>
+
+    <!-- Admin Gift Cards -->
+    <div id="adminGiftsTab" class="admin-panel" hidden>
+      <form id="newGiftCardForm" class="form admin-card">
+        <h4>Create Default Gift Card</h4>
+        <label>Gift Title *<input name="title" type="text" required placeholder="e.g. Free Pipe Cleaner Rose"></label>
+        <label>Description / T&amp;C<input name="description" type="text" placeholder="Unlocked every 3 orders (T&C apply)"></label>
+        <label>Image Path<input name="img" type="text" value="media/products/p3_1.png"></label>
+        <button type="submit" class="btn btn-primary sm">Save Gift Card</button>
+      </form>
+
+      <div class="admin-card">
+        <h4>Send Gift Card to Customer (Every 3 Orders Eligible)</h4>
+        <form id="sendGiftForm" class="form">
+          <label>Select Customer *<select name="user_phone" id="giftUserSelect" required></select></label>
+          <label>Select Default Gift Card *<select name="gift_card_id" id="giftCardSelect" required></select></label>
+          <label>Custom Note<input name="gift_note" type="text" value="Congrats on completing 3 orders! Enjoy your unique gift (T&amp;C apply)."></label>
+          <button type="submit" class="btn btn-gold">Send Gift Card &amp; Notify</button>
+        </form>
+      </div>
+
+      <div id="adminGiftHistory" class="admin-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Invoice Modal -->
+<section class="modal panel" id="invoiceModal" role="dialog" aria-modal="true" aria-label="Order Invoice">
+  <div class="modal-head">
+    <h3>Tax / Order Invoice</h3>
+    <button type="button" class="icon-btn" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="dash-body">
+    <div id="invoiceSheet" class="invoice-sheet"></div>
+    <div class="invoice-actions">
+      <button type="button" class="btn btn-ghost" id="printInvoiceBtn">Print / Save PDF</button>
+      <a class="btn btn-whatsapp" id="sendInvoiceWaBtn" target="_blank" rel="noopener"><svg class="i"><use href="#i-whatsapp"/></svg> Send Invoice to Customer</a>
+    </div>
+  </div>
+</section>
+
 <!-- Policy & Terms modal -->
 <section class="modal panel" id="policyModal" role="dialog" aria-modal="true" aria-label="Store policy and terms">
   <div class="modal-head"><h3>Policy &amp; Terms</h3><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
@@ -431,6 +648,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
 <script src="script.js"></script>
 </body>
 </html>
