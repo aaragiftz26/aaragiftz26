@@ -1,10 +1,13 @@
-name = "aara-giftz"
+name = "aaragiftz26"
+main = "src/worker.js"
 compatibility_date = "2026-01-01"
-pages_build_output_dir = "."
 
-# Bind your Cloudflare D1 database here after creating it:
-# npx wrangler d1 create aara-giftz-db
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
 [[d1_databases]]
 binding = "DB"
-database_name = "aara-giftz-db"
+database_name = "aara-giftz"
 database_id = "1bf45dc3-7eaf-479f-9068-e99fdc770d26"
