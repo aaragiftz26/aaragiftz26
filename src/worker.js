@@ -296,6 +296,12 @@ async function handleApi(request, env, route) {
         return json({ ok: true });
       }
 
+      if (route.startsWith('/admin/orders/') && method === 'DELETE') {
+        const id = route.split('/').pop();
+        await db.prepare('DELETE FROM orders WHERE id = ?').bind(id).run();
+        return json({ ok: true });
+      }
+
       if (route === '/admin/products' && method === 'POST') {
         const maxRow = await db.prepare('SELECT COALESCE(MAX(sort_order), 0) as m FROM products').first();
         const sortOrder = (maxRow?.m || 0) + 1;
@@ -377,6 +383,16 @@ async function handleApi(request, env, route) {
         return json({ ok: true });
       }
 
+      if (route.startsWith('/admin/users/') && method === 'DELETE') {
+        const phone = route.split('/').pop();
+        await db.batch([
+          db.prepare('DELETE FROM users WHERE phone = ?').bind(phone),
+          db.prepare('DELETE FROM reset_requests WHERE user_phone = ?').bind(phone),
+          db.prepare('DELETE FROM user_gifts WHERE user_phone = ?').bind(phone)
+        ]);
+        return json({ ok: true });
+      }
+
       if (route === '/admin/gift-cards' && method === 'POST') {
         const res = await db.prepare(
           'INSERT INTO gift_cards (title, description, img, is_default) VALUES (?, ?, ?, 1)'
@@ -386,6 +402,18 @@ async function handleApi(request, env, route) {
           String(body.img || 'media/products/p1_a.png')
         ).run();
         return json({ ok: true, id: res.meta?.last_row_id });
+      }
+
+      if (route.startsWith('/admin/gift-cards/') && method === 'DELETE') {
+        const id = Number(route.split('/').pop());
+        await db.prepare('DELETE FROM gift_cards WHERE id = ?').bind(id).run();
+        return json({ ok: true });
+      }
+
+      if (route.startsWith('/admin/user-gifts/') && method === 'DELETE') {
+        const id = Number(route.split('/').pop());
+        await db.prepare('DELETE FROM user_gifts WHERE id = ?').bind(id).run();
+        return json({ ok: true });
       }
 
       if (route === '/admin/send-gift' && method === 'POST') {

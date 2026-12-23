@@ -1204,6 +1204,7 @@
               </select>
               <button type="button" class="btn btn-ghost sm" data-view-invoice="${esc(o.id)}">Invoice</button>
               <a class="btn btn-whatsapp sm" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>
+              <button type="button" class="btn btn-ghost sm" data-del-order="${esc(o.id)}">Delete</button>
             </div>
           </div>`;
       }).join('')
@@ -1226,6 +1227,21 @@
       saveLocalDb(db);
     }
     toast(`Order ${id} → ${status}`);
+    loadAdminDashboard();
+  });
+  $('#adminOrdersList').addEventListener('click', async e => {
+    const del = e.target.closest('[data-del-order]');
+    if (!del) return;
+    const id = del.dataset.delOrder;
+    if (!confirm(`Delete order ${id}?`)) return;
+    try {
+      await api(`/admin/orders/${id}`, 'DELETE', null, adminToken);
+    } catch {
+      const db = getLocalDb();
+      db.orders = db.orders.filter(x => x.id !== id);
+      saveLocalDb(db);
+    }
+    toast(`Order ${id} deleted`);
     loadAdminDashboard();
   });
 
@@ -1383,6 +1399,7 @@
               <input type="text" inputmode="numeric" maxlength="6" class="admin-inline-input" placeholder="New 4-6 PIN" data-pin-val="${esc(u.phone)}">
               <button type="button" class="btn btn-primary sm" data-reset-pin="${esc(u.phone)}">Reset PIN</button>
               ${isElig ? `<button type="button" class="btn btn-gold sm" data-quick-gift="${esc(u.phone)}">🎁 Send Gift</button>` : ''}
+              <button type="button" class="btn btn-ghost sm" data-del-cust="${esc(u.phone)}">Delete</button>
             </div>
           </div>`;
       }).join('')
@@ -1436,6 +1453,24 @@
       }
       toast(`PIN reset for ${phone}`);
       loadAdminDashboard();
+      return;
+    }
+
+    const delCust = e.target.closest('[data-del-cust]');
+    if (delCust) {
+      const phone = delCust.dataset.delCust;
+      if (!confirm(`Delete customer +91 ${phone}?`)) return;
+      try {
+        await api(`/admin/users/${phone}`, 'DELETE', null, adminToken);
+      } catch {
+        const db = getLocalDb();
+        db.users = db.users.filter(x => x.phone !== phone);
+        db.resetRequests = db.resetRequests.filter(x => x.user_phone !== phone);
+        db.userGifts = db.userGifts.filter(x => x.user_phone !== phone);
+        saveLocalDb(db);
+      }
+      toast(`Customer ${phone} deleted`);
+      loadAdminDashboard();
     }
   });
 
@@ -1454,16 +1489,64 @@
       `<option value="${g.id}" data-title="${esc(g.title)}">${esc(g.title)}</option>`
     ).join('');
 
+    $('#adminGiftCardsList').innerHTML = adminData.giftCards.length
+      ? `<h4 style="margin:4px 0 6px;font-size:14px">Default Gift Cards</h4>` + adminData.giftCards.map(g => `
+        <div class="admin-card">
+          <div class="admin-row">
+            <div>
+              <b>🎁 ${esc(g.title)}</b>
+              <div class="small muted">${esc(g.description || '')}</div>
+            </div>
+            <button type="button" class="btn btn-ghost sm" data-del-giftcard="${g.id}">Delete</button>
+          </div>
+        </div>`).join('')
+      : '';
+
     $('#adminGiftHistory').innerHTML = adminData.userGifts.length
-      ? adminData.userGifts.map(g => `<div class="admin-card">
+      ? `<h4 style="margin:4px 0 6px;font-size:14px">Sent Customer Gift Vouchers</h4>` + adminData.userGifts.map(g => `<div class="admin-card">
           <div class="admin-row">
             <div><b>🎁 ${esc(g.gift_title)}</b> → <span>+91 ${esc(g.user_phone)}</span></div>
             <span class="${g.is_scratched ? 'pill-eligible' : 'pill-warn'}">${g.is_scratched ? 'Scratched ✓' : 'Unscratched'}</span>
           </div>
-          <div class="small muted">Voucher: <b>${esc(g.voucher_code || 'AARA-GIFT')}</b> • ${esc(g.gift_note)}</div>
+          <div class="admin-row">
+            <div class="small muted">Voucher: <b>${esc(g.voucher_code || 'AARA-GIFT')}</b> • ${esc(g.gift_note)}</div>
+            <button type="button" class="btn btn-ghost sm" data-del-usergift="${g.id}">Delete</button>
+          </div>
         </div>`).join('')
       : '<p class="muted">No gifts sent yet.</p>';
   }
+
+  $('#adminGiftsTab').addEventListener('click', async e => {
+    const delCard = e.target.closest('[data-del-giftcard]');
+    if (delCard) {
+      const id = +delCard.dataset.delGiftcard;
+      if (!confirm('Delete this default gift card?')) return;
+      try {
+        await api(`/admin/gift-cards/${id}`, 'DELETE', null, adminToken);
+      } catch {
+        const db = getLocalDb();
+        db.giftCards = db.giftCards.filter(x => x.id !== id);
+        saveLocalDb(db);
+      }
+      toast('Gift card deleted');
+      loadAdminDashboard();
+      return;
+    }
+    const delSent = e.target.closest('[data-del-usergift]');
+    if (delSent) {
+      const id = +delSent.dataset.delUsergift;
+      if (!confirm('Delete this sent gift voucher?')) return;
+      try {
+        await api(`/admin/user-gifts/${id}`, 'DELETE', null, adminToken);
+      } catch {
+        const db = getLocalDb();
+        db.userGifts = db.userGifts.filter(x => x.id !== id);
+        saveLocalDb(db);
+      }
+      toast('Sent gift voucher deleted');
+      loadAdminDashboard();
+    }
+  });
 
   $('#newGiftCardForm').addEventListener('submit', async e => {
     e.preventDefault();
