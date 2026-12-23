@@ -256,6 +256,24 @@
       </div>
     </section>
 
+    <!-- 2 Highlight Sections: TN Shipping + Every 3 Orders Gift -->
+    <section class="promo-strip">
+      <div class="container promo-grid">
+        <article class="promo-card tn reveal">
+          <span class="promo-badge">🚚 Tamil Nadu Wide</span>
+          <h3>All Over Tamil Nadu Shipping Available</h3>
+          <p>From Chennai to Coimbatore, Madurai, Trichy, Salem &amp; beyond — every bouquet and hamper is securely cushioned and dispatched across all districts of Tamil Nadu.</p>
+          <a href="#shop" class="btn btn-ghost sm">Explore Gifts</a>
+        </article>
+        <article class="promo-card loyalty reveal">
+          <span class="promo-badge">🎁 Loyalty Reward</span>
+          <h3>Every 3 Orders, One Unique Gift!</h3>
+          <p>Celebrate every milestone with us — complete 3 orders with your phone number to unlock an exclusive Scratch &amp; Win gift voucher in your dashboard. <em>(T&amp;C apply)</em></p>
+          <a href="#" data-open="userModal" class="btn btn-gold sm">Check My Rewards</a>
+        </article>
+      </div>
+    </section>
+
     <!-- Shop -->
     <section class="section" id="shop">
       <div class="container">
@@ -296,6 +314,26 @@
             above ₹1,500.</p>
         </div>
         <a href="#shop" class="btn btn-gold">Grab the deal</a>
+      </div>
+    </section>
+
+    <!-- Customer Reviews Carousel -->
+    <section class="section alt" id="reviews">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Loved across Tamil Nadu</span>
+          <h2>Customer Reviews</h2>
+          <p>5.0 ★ rated handcrafted gifts, bouquets, and hampers by our happy customers.</p>
+        </div>
+
+        <div class="rev-wrap">
+          <button type="button" class="rev-nav prev" id="revPrev" aria-label="Previous review">&#8249;</button>
+          <div class="rev-viewport" id="revViewport">
+            <div class="rev-track" id="revTrack"></div>
+          </div>
+          <button type="button" class="rev-nav next" id="revNext" aria-label="Next review">&#8250;</button>
+        </div>
+        <div class="rev-dots" id="revDots" aria-label="Review slides"></div>
       </div>
     </section>
 
@@ -782,6 +820,7 @@
       <!-- Admin Orders -->
       <div id="adminOrdersTab" class="admin-panel">
         <div class="admin-toolbar">
+          <input type="search" id="adminOrderSearch" class="admin-search" placeholder="Search Order ID, name or phone…">
           <select id="adminOrderFilter">
             <option value="All">All Statuses</option>
             <option value="Order Placed">Order Placed</option>
@@ -831,6 +870,9 @@
 
       <!-- Admin Customers & PIN Reset -->
       <div id="adminCustomersTab" class="admin-panel" hidden>
+        <div class="admin-toolbar">
+          <input type="search" id="adminCustSearch" class="admin-search" placeholder="Search customer name or phone…">
+        </div>
         <div id="adminResetReqs" class="admin-list"></div>
         <div id="adminCustomersList" class="admin-list"></div>
       </div>

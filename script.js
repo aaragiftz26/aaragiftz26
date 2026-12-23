@@ -1173,7 +1173,14 @@
 
   function renderAdminOrders() {
     const statusFilter = $('#adminOrderFilter').value;
-    const list = adminData.orders.filter(o => statusFilter === 'All' || o.status === statusFilter);
+    const q = ($('#adminOrderSearch')?.value || '').trim().toLowerCase();
+    const list = adminData.orders.filter(o => {
+      const phone = (o.user_phone || o.customer?.phone || '').toLowerCase();
+      const name = (o.customer_name || o.customer?.name || '').toLowerCase();
+      const matchStatus = statusFilter === 'All' || o.status === statusFilter;
+      const matchQ = !q || o.id.toLowerCase().includes(q) || name.includes(q) || phone.includes(q);
+      return matchStatus && matchQ;
+    });
     const statuses = ['Order Placed', 'Confirmed', 'Packed', 'Delivered', 'Cancelled'];
     $('#adminOrdersList').innerHTML = list.length
       ? list.map(o => {
@@ -1203,6 +1210,8 @@
       : '<p class="muted">No orders found.</p>';
   }
   $('#adminOrderFilter').addEventListener('change', renderAdminOrders);
+  $('#adminOrderSearch').addEventListener('input', renderAdminOrders);
+  $('#adminCustSearch').addEventListener('input', renderAdminCustomers);
   $('#adminRefreshBtn').addEventListener('click', loadAdminDashboard);
   $('#adminOrdersList').addEventListener('change', async e => {
     const sel = e.target.closest('[data-order-status]');
@@ -1349,8 +1358,13 @@
       ).join('')}</div>`
       : '';
 
-    $('#adminCustomersList').innerHTML = adminData.users.length
-      ? adminData.users.map(u => {
+    const cq = ($('#adminCustSearch')?.value || '').trim().toLowerCase();
+    const custList = adminData.users.filter(u =>
+      !cq || (u.name || '').toLowerCase().includes(cq) || (u.phone || '').includes(cq)
+    );
+
+    $('#adminCustomersList').innerHTML = custList.length
+      ? custList.map(u => {
         const sentCount = adminData.userGifts.filter(g => g.user_phone === u.phone).length;
         const unlocked = Math.floor((u.order_count || 0) / 3);
         const isElig = unlocked > sentCount;
@@ -1368,6 +1382,7 @@
               <button type="button" class="btn btn-ghost sm" data-save-dates="${esc(u.phone)}">Save Dates</button>
               <input type="text" inputmode="numeric" maxlength="6" class="admin-inline-input" placeholder="New 4-6 PIN" data-pin-val="${esc(u.phone)}">
               <button type="button" class="btn btn-primary sm" data-reset-pin="${esc(u.phone)}">Reset PIN</button>
+              ${isElig ? `<button type="button" class="btn btn-gold sm" data-quick-gift="${esc(u.phone)}">🎁 Send Gift</button>` : ''}
             </div>
           </div>`;
       }).join('')
@@ -1375,6 +1390,18 @@
   }
 
   $('#adminCustomersList').addEventListener('click', async e => {
+    const quickGift = e.target.closest('[data-quick-gift]');
+    if (quickGift) {
+      const phone = quickGift.dataset.quickGift;
+      $$('[data-admin-tab]').forEach(b => b.classList.toggle('active', b.dataset.adminTab === 'gifts'));
+      $('#adminOrdersTab').hidden = true;
+      $('#adminProductsTab').hidden = true;
+      $('#adminCustomersTab').hidden = true;
+      $('#adminGiftsTab').hidden = false;
+      $('#giftUserSelect').value = phone;
+      return;
+    }
+
     const saveDatesBtn = e.target.closest('[data-save-dates]');
     if (saveDatesBtn) {
       const phone = saveDatesBtn.dataset.saveDates;
@@ -1643,6 +1670,75 @@
     if (btn) openInvoice(btn.dataset.viewInvoice);
   });
   $('#printInvoiceBtn').addEventListener('click', () => window.print());
+
+  /* ---------- Customer Reviews Carousel (10 Reviews) ---------- */
+  const REVIEWS = [
+    { name: 'Priya Dharshini', city: 'Nungambakkam, Chennai', text: 'Ordered the Big Tulip Pipe Cleaner Bouquet for my sister’s birthday. The wrapping and quality were beyond expectations!' },
+    { name: 'Karthik Raj', city: 'Coimbatore', text: 'Safe shipping all the way to Coimbatore! My Ferrero Rocher bouquet arrived in perfect condition without a single dent.' },
+    { name: 'Divya Bharathi', city: 'Anna Nagar, Chennai', text: 'Loved the Polaroids and Mini Frame combo. The antique gold touch and gift wrap made it feel truly luxury.' },
+    { name: 'Sneha Krishnan', city: 'Madurai', text: 'Completed my 3rd order and scratched my loyalty gift card in the dashboard — got a cute free pipe cleaner rose!' },
+    { name: 'Aravind Kumar', city: 'Trichy', text: 'Quick WhatsApp confirmation and very helpful customisation for our anniversary hamper. 10/10 service!' },
+    { name: 'Meenakshi Sundaram', city: 'Velachery, Chennai', text: 'Ordered 15 mini bouquets for a bridal shower return gift. Every single piece was neat, fresh-looking, and on time.' },
+    { name: 'Harini Venkatesh', city: 'Salem', text: 'The Korean Rose Bouquet looks straight out of a boutique! My best friend absolutely loved the personalised note.' },
+    { name: 'Vigneshwaran S.', city: 'T. Nagar, Chennai', text: 'Ordered a Money Bouquet for my brother’s graduation. Super clean folding and classy cream-gold wrapping.' },
+    { name: 'Keerthana Devi', city: 'Erode', text: 'The Skincare Bouquet and Pipe Cleaner Sunflower Pot are adorable! Great packaging for Tamil Nadu courier.' },
+    { name: 'Nandhini Balasubramanian', city: 'Adyar, Chennai', text: 'My go-to gift studio in Chennai now. Easy checkout, clear invoice on WhatsApp, and thoughtful craftsmanship.' }
+  ];
+
+  (function initReviews() {
+    const track = $('#revTrack'), dots = $('#revDots'), viewport = $('#revViewport');
+    if (!track || !dots || !viewport) return;
+
+    track.innerHTML = REVIEWS.map(r => `
+      <article class="rev-card">
+        <div class="rev-inner">
+          <div class="rev-stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <p class="rev-text">“${esc(r.text)}”</p>
+          <div class="rev-author">
+            <div class="rev-avatar">${esc(r.name[0])}</div>
+            <div><b>${esc(r.name)}</b><span>${esc(r.city)}</span></div>
+          </div>
+        </div>
+      </article>`).join('');
+
+    let idx = 0, timer = null;
+    const perView = () => (innerWidth >= 900 ? 3 : innerWidth >= 640 ? 2 : 1);
+    const maxIdx = () => Math.max(0, REVIEWS.length - perView());
+
+    function renderDots() {
+      const count = maxIdx() + 1;
+      dots.innerHTML = Array.from({ length: count }, (_, i) =>
+        `<button type="button" class="${i === idx ? 'on' : ''}" data-rev-dot="${i}" aria-label="Review slide ${i + 1}"></button>`
+      ).join('');
+    }
+    function go(n) {
+      const m = maxIdx();
+      idx = n < 0 ? m : (n > m ? 0 : n);
+      track.style.transform = `translateX(-${idx * (100 / perView())}%)`;
+      $$('button', dots).forEach((b, i) => b.classList.toggle('on', i === idx));
+    }
+    function startAuto() {
+      stopAuto();
+      timer = setInterval(() => go(idx + 1), 4000);
+    }
+    function stopAuto() { if (timer) { clearInterval(timer); timer = null; } }
+
+    $('#revPrev').addEventListener('click', () => { go(idx - 1); startAuto(); });
+    $('#revNext').addEventListener('click', () => { go(idx + 1); startAuto(); });
+    dots.addEventListener('click', e => {
+      const b = e.target.closest('[data-rev-dot]');
+      if (b) { go(+b.dataset.revDot); startAuto(); }
+    });
+    viewport.addEventListener('mouseenter', stopAuto);
+    viewport.addEventListener('mouseleave', startAuto);
+    viewport.addEventListener('touchstart', stopAuto, { passive: true });
+    viewport.addEventListener('touchend', startAuto, { passive: true });
+    addEventListener('resize', () => { renderDots(); go(Math.min(idx, maxIdx())); });
+
+    renderDots();
+    go(0);
+    startAuto();
+  })();
 
   /* ---------- Init ---------- */
   $('#year').textContent = new Date().getFullYear();
